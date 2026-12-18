@@ -7,8 +7,8 @@
 
 use std::collections::BTreeSet;
 
-use figcraft_color::Paint;
-use figcraft_doc::{
+use snipefig_color::Paint;
+use snipefig_doc::{
     AutoLayout, BoardItem, CODE_FONT, CodeLanguage, Document, LayoutMode, LineHeight, ListStyle, MD_INK, MD_LINK, MD_MAX_CHARS, MD_PAPER, MD_RADIUS,
     MD_TEXT_SIZE, MdBlock, MdInline, MdItem, MdStyle, Node, NodeId, NodeKind, ParaList, Sizing, StyleRun, TextAutoResize, TextData, TextDecoration,
     TextStyle, list_item_starts_counting, md_blocks, md_heading_size, md_inline,
@@ -23,7 +23,7 @@ pub(crate) const NO_LAYERS_IN: &str = "a document's layers are made from its Mar
 
 /// The auto layout a new document has: its blocks stacked inside the padding.
 fn doc_layout() -> AutoLayout {
-    AutoLayout { mode: LayoutMode::Vertical, gap: figcraft_doc::MD_GAP, padding: [figcraft_doc::MD_PAD; 4], ..AutoLayout::default() }
+    AutoLayout { mode: LayoutMode::Vertical, gap: snipefig_doc::MD_GAP, padding: [snipefig_doc::MD_PAD; 4], ..AutoLayout::default() }
 }
 
 /// Make new frame `n` a document holding `source`: the paper, its layout and its source (its

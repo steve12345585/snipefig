@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use figcraft_color::{ImageScaleMode, Paint};
-use figcraft_doc::{Document, ImageData, NodeId, NodeKind};
+use snipefig_color::{ImageScaleMode, Paint};
+use snipefig_doc::{Document, ImageData, NodeId, NodeKind};
 use tiny_skia::Pixmap;
 
 use crate::images::{self, MAX_CACHED_BYTES};

@@ -5,8 +5,8 @@
 
 use egui::accesskit::{Node, Role};
 use egui::{Key, Pos2};
-use figcraft_doc::{NodeId, NodeKind, PropDef};
-use figcraft_engine::Session;
+use snipefig_doc::{NodeId, NodeKind, PropDef};
+use snipefig_engine::Session;
 use serde_json::json;
 
 use crate::component_swap_default_tests::{centre, click, id, tree};

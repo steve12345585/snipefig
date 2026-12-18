@@ -1,13 +1,13 @@
 {
-  "id": "figcraft",
-  "name": "FigCraft",
+  "id": "snipefig",
+  "name": "SnipeFig",
   "upgradeCode": "7F8B9827-D065-41B7-A514-2A454B21F484",
   "sources": [
-    "figcraft.wxs"
+    "snipefig.wxs"
   ],
-  "icon": "assets/app-icon/figcraft.ico",
+  "icon": "assets/app-icon/snipefig.ico",
   "localization": [
-    "figcraft.en-us.wxl"
+    "snipefig.en-us.wxl"
   ],
   "extensions": [
     "UI",
@@ -15,139 +15,139 @@
   ],
   "payloads": [
     "NOTICE",
-    "figcraft-cli.exe",
-    "figcraft.exe"
+    "snipefig-cli.exe",
+    "snipefig.exe"
   ],
   "registry": [
     [
       "-1",
-      "Software\\Classes\\Figcraft.Image\\shell\\open\\command",
+      "Software\\Classes\\Snipefig.Image\\shell\\open\\command",
       "",
-      "\"[#FigcraftExe]\" \"%1\""
+      "\"[#SnipefigExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.svg\\OpenWithProgids",
-      "Figcraft.Image",
+      "Snipefig.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.png\\OpenWithProgids",
-      "Figcraft.Image",
+      "Snipefig.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.jpg\\OpenWithProgids",
-      "Figcraft.Image",
+      "Snipefig.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.jpeg\\OpenWithProgids",
-      "Figcraft.Image",
+      "Snipefig.Image",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Figcraft.Sketch\\shell\\open\\command",
+      "Software\\Classes\\Snipefig.Sketch\\shell\\open\\command",
       "",
-      "\"[#FigcraftExe]\" \"%1\""
+      "\"[#SnipefigExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.sketch\\OpenWithProgids",
-      "Figcraft.Sketch",
+      "Snipefig.Sketch",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Figcraft.Design\\shell\\open\\command",
+      "Software\\Classes\\Snipefig.Design\\shell\\open\\command",
       "",
-      "\"[#FigcraftExe]\" \"%1\""
+      "\"[#SnipefigExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.fig\\OpenWithProgids",
-      "Figcraft.Design",
+      "Snipefig.Design",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.jam\\OpenWithProgids",
-      "Figcraft.Design",
+      "Snipefig.Design",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\figcraft.exe",
+      "Software\\Classes\\Applications\\snipefig.exe",
       "FriendlyAppName",
-      "FigCraft"
+      "SnipeFig"
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\figcraft.exe\\shell\\open\\command",
+      "Software\\Classes\\Applications\\snipefig.exe\\shell\\open\\command",
       "",
-      "\"[#FigcraftExe]\" \"%1\""
+      "\"[#SnipefigExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\figcraft.exe\\SupportedTypes",
-      ".figcraft",
+      "Software\\Classes\\Applications\\snipefig.exe\\SupportedTypes",
+      ".snipefig",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\figcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\snipefig.exe\\SupportedTypes",
       ".svg",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\figcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\snipefig.exe\\SupportedTypes",
       ".png",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\figcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\snipefig.exe\\SupportedTypes",
       ".jpg",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\figcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\snipefig.exe\\SupportedTypes",
       ".jpeg",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\figcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\snipefig.exe\\SupportedTypes",
       ".sketch",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\figcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\snipefig.exe\\SupportedTypes",
       ".fig",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\figcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\snipefig.exe\\SupportedTypes",
       ".jam",
       ""
     ],
     [
       "-1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\figcraft.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\snipefig.exe",
       "",
-      "[#FigcraftExe]"
+      "[#SnipefigExe]"
     ],
     [
       "-1",
-      "Software\\FigCraft",
+      "Software\\SnipeFig",
       "InstallDir",
       "[INSTALLFOLDER]"
     ]

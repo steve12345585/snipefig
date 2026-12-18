@@ -1,7 +1,7 @@
 //! Image paints: adjustment presets, built in and saved in the file, and Crop image.
 
-use figcraft_color::{ImageFilters, ImagePaint, ImageScaleMode, Paint, PaintKind};
-use figcraft_doc::{Document, ImagePreset, Node, NodeId};
+use snipefig_color::{ImageFilters, ImagePaint, ImageScaleMode, Paint, PaintKind};
+use snipefig_doc::{Document, ImagePreset, Node, NodeId};
 use serde_json::{Value, json};
 
 use super::{CommandSpec, ok};
@@ -29,7 +29,7 @@ pub fn specs() -> Vec<CommandSpec> {
         spec!(
             "image.editInPhotoCraft",
             "Edit in PhotoCraft",
-            "{ids? (one layer), index? (an image fill; default its top one), path? (where to write the image; default a new file in a folder only this user can reach)} → {path, image, format}: writes the fill's image as its original file and links the file to the fill, so each save of it updates the fill (`image.syncEdits`, which the desktop app runs when it notices the save). The desktop app opens the file in PhotoCraft; figcraft-cli and MCP only write and link it",
+            "{ids? (one layer), index? (an image fill; default its top one), path? (where to write the image; default a new file in a folder only this user can reach)} → {path, image, format}: writes the fill's image as its original file and links the file to the fill, so each save of it updates the fill (`image.syncEdits`, which the desktop app runs when it notices the save). The desktop app opens the file in PhotoCraft; snipefig-cli and MCP only write and link it",
             false,
             edit_in_photocraft
         ),
@@ -215,7 +215,7 @@ impl ReplaceInto {
             let key = req_string(cmd, p, "style")?;
             let doc = s.doc()?;
             let st = doc.styles.iter().find(|x| x.id == key || x.name == key).ok_or_else(|| bad(cmd, "no such style"))?;
-            if !matches!(st.kind, figcraft_doc::StyleKind::Paint { .. }) {
+            if !matches!(st.kind, snipefig_doc::StyleKind::Paint { .. }) {
                 return Err(bad(cmd, "a color style is required"));
             }
             if crate::library::is_remote_style(doc, &st.id) {
@@ -282,7 +282,7 @@ fn set_image(paint: &mut Paint, image: &str) {
 fn put_style_image(doc: &mut Document, id: &str, index: Option<usize>, image: &str) -> usize {
     let Some(style) = doc.styles.iter_mut().find(|x| x.id == id) else { return 0 };
     let old = style.clone();
-    let figcraft_doc::StyleKind::Paint { paints } = &mut style.kind else { return 0 };
+    let snipefig_doc::StyleKind::Paint { paints } = &mut style.kind else { return 0 };
     let at = index.or_else(|| paints.iter().rposition(|x| matches!(x.kind, PaintKind::Image(_))));
     let Some(paint) = at.and_then(|i| paints.get_mut(i)) else { return 0 };
     set_image(paint, image);
@@ -389,7 +389,7 @@ fn edits_dir() -> Option<std::path::PathBuf> {
         .or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".cache")).filter(|d| d.is_absolute()))?;
     #[cfg(not(all(unix, not(target_os = "macos"))))]
     let base = std::env::temp_dir();
-    Some(base.join("FigCraft image edits"))
+    Some(base.join("SnipeFig image edits"))
 }
 
 fn edit_in_photocraft(s: &mut Session, p: &Value) -> Result<Value> {
@@ -620,7 +620,7 @@ pub(crate) fn data_key(s: &Session, p: &Value) -> Result<String> {
 }
 
 /// `image.data`'s reply for image `key` of `bytes` encoded bytes, with `data` its base64.
-pub(crate) fn data_reply(key: &str, format: &str, image: &figcraft_doc::ImageData, bytes: usize, data: String) -> Value {
+pub(crate) fn data_reply(key: &str, format: &str, image: &snipefig_doc::ImageData, bytes: usize, data: String) -> Value {
     json!({"image": key, "format": format, "width": image.width, "height": image.height, "bytes": bytes, "data": data})
 }
 

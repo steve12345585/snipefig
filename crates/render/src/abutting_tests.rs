@@ -2,8 +2,8 @@
 //! shared edge falls inside a device pixel (#544). Edges, and parts of edges, that touch nothing
 //! keep their exact coverage.
 
-use figcraft_color::{Color, Paint};
-use figcraft_doc::{Document, NodeKind};
+use snipefig_color::{Color, Paint};
+use snipefig_doc::{Document, NodeKind};
 
 use super::*;
 

@@ -1,5 +1,5 @@
-use figcraft_doc::proto::{Expr, ExprOp, MAX_ACTION_DEPTH, VideoOp};
-use figcraft_doc::{VariableType, VariableValue};
+use snipefig_doc::proto::{Expr, ExprOp, MAX_ACTION_DEPTH, VideoOp};
+use snipefig_doc::{VariableType, VariableValue};
 
 use super::common::key_codes;
 use super::{

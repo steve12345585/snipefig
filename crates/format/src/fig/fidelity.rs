@@ -17,9 +17,9 @@
 
 use std::fmt::Write as _;
 
-use figcraft_doc::color::Paint;
-use figcraft_doc::geom::Rect;
-use figcraft_doc::{Document, Node, NodeId, NodeKind};
+use snipefig_doc::color::Paint;
+use snipefig_doc::geom::Rect;
+use snipefig_doc::{Document, Node, NodeId, NodeKind};
 use serde_json::{Value, json};
 
 /// The largest squared difference of one 8-bit channel.

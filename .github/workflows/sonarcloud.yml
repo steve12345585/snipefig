@@ -18,7 +18,7 @@ concurrency:
 jobs:
   sonarcloud:
     # Pin the coverage setup that provisions test data and fetches locked dependencies before offline metadata tests.
-    uses: storytold/craft-common-actions/.github/workflows/sonarcloud.yml@main
+    uses: steve12345585/snipe-common-actions/.github/workflows/sonarcloud.yml@main
     with:
       # The shared coverage archive's shards omit the CLI executable used by integration tests.
       # Run this repository's suite in one instrumented job and provide its pinned test data.

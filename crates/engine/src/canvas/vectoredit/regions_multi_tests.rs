@@ -1,8 +1,8 @@
 //! Regions of several vectors edited at once: hovering, selecting (Shift across layers),
 //! dragging them together and editing their own fills in one undo step.
 
-use figcraft_doc::{NodeId, Region, Segment, VectorNetwork, Vertex, WindingRule};
-use figcraft_geom::{Affine, Point, Vec2};
+use snipefig_doc::{NodeId, Region, Segment, VectorNetwork, Vertex, WindingRule};
+use snipefig_geom::{Affine, Point, Vec2};
 use serde_json::json;
 
 use super::tests::{ex, net, ve};
@@ -37,9 +37,9 @@ fn two_edited(s: &mut Session) -> (NodeId, NodeId) {
             let id = crate::params::id_of(&r["id"]).unwrap();
             let doc = s.doc_mut().unwrap();
             let node = doc.get_mut(id).unwrap();
-            node.kind = figcraft_doc::NodeKind::Vector { network: squares().into() };
+            node.kind = snipefig_doc::NodeKind::Vector { network: squares().into() };
             node.transform = Affine::translate((x, 0.0));
-            node.fills = vec![figcraft_color::Paint::solid(figcraft_color::Color::DEFAULT_SHAPE)];
+            node.fills = vec![snipefig_color::Paint::solid(snipefig_color::Color::DEFAULT_SHAPE)];
             super::refit(doc, id).unwrap();
             id
         })

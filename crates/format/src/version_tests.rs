@@ -1,9 +1,9 @@
-//! The version history in `.figcraft` files: round trips, files without versions, damaged entries.
+//! The version history in `.snipefig` files: round trips, files without versions, damaged entries.
 
 use std::io::Write;
 use std::sync::Arc;
 
-use figcraft_doc::{Document, NodeKind};
+use snipefig_doc::{Document, NodeKind};
 
 use super::*;
 

@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use figcraft_color::{ColorProfile, ImageFilters, ImageScaleMode, Paint};
-use figcraft_doc::{Document, ImageData, NodeKind};
+use snipefig_color::{ColorProfile, ImageFilters, ImageScaleMode, Paint};
+use snipefig_doc::{Document, ImageData, NodeKind};
 use image::codecs::gif::{GifEncoder, Repeat};
 use image::{Delay, Frame, RgbaImage};
 

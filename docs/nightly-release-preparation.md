@@ -4,24 +4,24 @@
 signer (`nightly-sign.yml`, on the dedicated `nightly-signer` branch) keep only their exact context guards and run when one of the reviewed
 manual actors dispatches them. There is no schedule or automatic completion dispatcher yet. The installed
 policy [`.github/nightly-signing-policy.json`](../.github/nightly-signing-policy.json) is the v3 policy
-for FigCraft. `producer_workflow_id` is the registered `nightly.yml` workflow id, read with:
+for SnipeFig. `producer_workflow_id` is the registered `nightly.yml` workflow id, read with:
 
 ```bash
-gh api repos/storytold/figcraft/actions/workflows/nightly.yml --jq .id
+gh api repos/steve12345585/snipefig/actions/workflows/nightly.yml --jq .id
 ```
 
 The callers pass no platform secrets. The unsigned reusable caller's maximum OIDC/attestation
 permissions are for its isolated attester; its compiler narrows to contents and Actions read
 only, with no OIDC, attestation write, release environment or platform signing secrets.
 Shared tooling is pinned to `be00e5ccd18b68e950c8a08532f2230e7c3d0cba`, the craft-common-actions
-main commit that merged [#371](https://github.com/storytold/craft-common-actions/pull/371) (the
+main commit that merged [#371](https://github.com/steve12345585/snipe-common-actions/pull/371) (the
 candidate is admitted on the built commit's own Sonar analysis, not main's latest) after
-[#370](https://github.com/storytold/craft-common-actions/pull/370) (the Windows and macOS nightly
+[#370](https://github.com/steve12345585/snipe-common-actions/pull/370) (the Windows and macOS nightly
 registry rows for the 14 apps) and
-[#369](https://github.com/storytold/craft-common-actions/pull/369) (shared helper checkouts kept out
+[#369](https://github.com/steve12345585/snipe-common-actions/pull/369) (shared helper checkouts kept out
 of the app's clean-source check, and macOS on `macos-15`), following
-[#364](https://github.com/storytold/craft-common-actions/pull/364) (the signer may run on the
-policy's signer branch) and [#363](https://github.com/storytold/craft-common-actions/pull/363) (the
+[#364](https://github.com/steve12345585/snipe-common-actions/pull/364) (the signer may run on the
+policy's signer branch) and [#363](https://github.com/steve12345585/snipe-common-actions/pull/363) (the
 multi-app pipeline, which makes the signer's `app-name` input required and admits any reviewed
 registry app), with #342 (`a4f6fd51`, policy v3 and the `platforms` input) and #339 (`605d5876`)
 earlier. Both callers name it in `uses` and `tooling-revision`. A pin is reviewed source
@@ -72,14 +72,14 @@ there is no separate Linux or macOS caller job and the signer caller has no plat
 
 | Field | Value | Source |
 |---|---|---|
-| `repository_id` | `1412112308` | `gh api repos/storytold/figcraft --jq .id` |
-| `producer_workflow_id` | `429731005` | `gh api repos/storytold/figcraft/actions/workflows/nightly.yml` (path `.github/workflows/nightly.yml`, state `active`) |
+| `repository_id` | `1412112308` | `gh api repos/steve12345585/snipefig --jq .id` |
+| `producer_workflow_id` | `429731005` | `gh api repos/steve12345585/snipefig/actions/workflows/nightly.yml` (path `.github/workflows/nightly.yml`, state `active`) |
 | `producer_tooling_revision`, `signer_tooling_revision`, `producer_workflow_ref` | `be00e5cc…` (craft-common-actions exact-analysis admission, #371 after #370 and #369, following #364) | The callers' pin |
 | `manual_actors` / `automatic_signer_actors` | the five release managers / `[]` | release-managers team (id 19837241) members; equals the producer caller's `manual-actors` |
 | `max_age_seconds`, `max_artifact_bytes` | `86400`, `2147483648` | Go-live checklist |
 | `platforms` | three rows | Storytold stable signing identities (`windows-x86_64`, `linux-x86_64`, `macos-aarch64`) |
-| `candidate_policy.required_workflows` | CI (`ci.yml`, workflow `379864519`), `gate / gate (artcraft-k8s-main)` | Workflow list API and latest `main` push CI run |
-| `candidate_policy.sonar` | `storytold` / `storytold_figcraft`, app `12526` | `sonar-project.properties` |
+| `candidate_policy.required_workflows` | CI (`ci.yml`, workflow `379864519`), `gate / gate (snipe-k8s-main)` | Workflow list API and latest `main` push CI run |
+| `candidate_policy.sonar` | `storytold` / `storytold_snipefig`, app `12526` | `sonar-project.properties` |
 | Sonar `issue_types` / `debt` | `VULNERABILITY` / `[]` | Refresh from SonarCloud before promoting policy to `release` |
 
 The candidate check refuses whenever main's unresolved vulnerability set differs from `debt`, whether
@@ -89,15 +89,15 @@ those values and `producer_workflow_id` in the same reviewed change that `nightl
 ## Ownership and interface
 
 - `.github/workflows/nightly.yml`: default-main registration of the unsigned producer, named
-  `FigCraft unsigned nightly`, enabled for manual dispatch by `manual-actors`; no signing secrets
+  `SnipeFig unsigned nightly`, enabled for manual dispatch by `manual-actors`; no signing secrets
   may be passed or inherited.
 - `.github/workflows/nightly-sign.yml`: top-level signer registration, enabled for manual dispatch
   on `nightly-signer`, which carries a reviewed main commit. It rejects wrong repository/event/actual
-  branch, including same-name tags. Its constant whole-run concurrency (`figcraft-nightly-release`) is
+  branch, including same-name tags. Its constant whole-run concurrency (`snipefig-nightly-release`) is
   distinct from stable and cancellation is off. The caller itself
   passes no credentials; only the shared callee's sign jobs bind the `release` environment.
 - Shared reusable entrypoints are `nightly-unsigned.yml` and `nightly-release.yml` in
-  `storytold/craft-common-actions`. Both must resolve to a **real reviewed public immutable commit**;
+  `steve12345585/snipe-common-actions`. Both must resolve to a **real reviewed public immutable commit**;
   the defining workflow SHA and tooling input must match.
 - `packaging/windows/sign.ps1 -Required` is the app-owned Windows adapter. Invoke it only from the
   immutable **release execution SHA** checkout, never the producer's main source or extracted archive.
@@ -113,29 +113,29 @@ the compilation step:
 | Linux | `bash packaging/linux/nightly.sh --arch x86_64` | the shared signer's detached `.asc` (`.github/nightly-linux-signing-key.asc`) |
 | macOS | `bash packaging/macos/nightly.sh --arch aarch64` | `packaging/macos/nightly-sign.sh`, checked by `packaging/macos/nightly-verify.sh` |
 
-Inputs, all required: `FIGCRAFT_BUILD_CHANNEL=nightly-v1`, `FIGCRAFT_VERSION`
-(`X.Y.Z-nightly.YYYYMMDD.<run>.<attempt>.g<sha12>`), `FIGCRAFT_BUILD_SHA` (40 hex) and
-`FIGCRAFT_BUILD_DATE` (the run's UTC date), with an absolute `CARGO_TARGET_DIR` and `DIST`;
+Inputs, all required: `SNIPEFIG_BUILD_CHANNEL=nightly-v1`, `SNIPEFIG_VERSION`
+(`X.Y.Z-nightly.YYYYMMDD.<run>.<attempt>.g<sha12>`), `SNIPEFIG_BUILD_SHA` (40 hex) and
+`SNIPEFIG_BUILD_DATE` (the run's UTC date), with an absolute `CARGO_TARGET_DIR` and `DIST`;
 `CRAFT_FONTS_DIR`/`CRAFT_FONTS_REQUIRED=1` are optional. The build script refuses a nightly without
 an exact version, so the feed identity and the binary cannot disagree. `packaging/nightly-common.sh`
-runs `<> --version` after the build and expects `FigCraft <version> (nightly-v1)`; the Launcher's form
+runs `<> --version` after the build and expects `SnipeFig <version> (nightly-v1)`; the Launcher's form
 `--launch-profile nightly-v1 --profile-root <dir> --version` is answered before any window opens.
 
 **The profile.** A nightly build refuses to start without `--launch-profile nightly-v1
 --profile-root <absolute dir>` and keeps every piece of user state there: preferences and recent
 files, recovery copies, installed plugins and the suite's font store. It never reads or writes
-`~/.config/FigCraft` (macOS: `~/Library/Application Support/FigCraft`, Windows: `%APPDATA%\FigCraft`),
+`~/.config/SnipeFig` (macOS: `~/Library/Application Support/SnipeFig`, Windows: `%APPDATA%\SnipeFig`),
 a portable copy's `config/`, or the shared `craft-fonts` store; the validator refuses a root that
 overlaps any stable folder, a link or an alias. The Linux formats reach it through one launcher
 (`packaging/linux/nightly-launch.sh`) that every package format installs as its entry point, with the
-profile at `$XDG_DATA_HOME/figcraft-nightly/profile`.
+profile at `$XDG_DATA_HOME/snipefig-nightly/profile`.
 
 ## Local regression checks
 
 `python3 packaging/nightly-release-tests.py` verifies the nightly workflow and policy contracts locally:
 - Exact context guards on `nightly.yml` and `nightly-sign.yml` (reading every `if:` form and continuation line).
 - No registered nightly schedule (`workflow_dispatch` only).
-- Signer root concurrency serialization (`figcraft-nightly-release`, `cancel-in-progress: false`).
+- Signer root concurrency serialization (`snipefig-nightly-release`, `cancel-in-progress: false`).
 - No cache actions, cache setup options, `environment:`, or `secrets:` in the app callers.
 - Matching `uses` and `tooling-revision` 40-hex commit pin across both callers and the installed policy.
 - Exact `manual_actors` match between `nightly.yml` and `.github/nightly-signing-policy.json`, with empty `automatic_signer_actors`.

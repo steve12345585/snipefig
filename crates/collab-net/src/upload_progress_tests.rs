@@ -4,9 +4,9 @@
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use figcraft_collab::Client;
-use figcraft_collab::message::ServerMsg;
-use figcraft_engine::live::Event;
+use snipefig_collab::Client;
+use snipefig_collab::message::ServerMsg;
+use snipefig_engine::live::Event;
 
 use crate::guest::{Guest, GuestConfig};
 use crate::inbox::Inbox;

@@ -2,7 +2,7 @@
 //! kept in step with its source, saved and reopened as it was, and exported as written.
 
 use base64::Engine as _;
-use figcraft_doc::{BoardItem, CodeLanguage, ListStyle, NodeId, NodeKind, TextData, TextDecoration};
+use snipefig_doc::{BoardItem, CodeLanguage, ListStyle, NodeId, NodeKind, TextData, TextDecoration};
 use serde_json::{Value, json};
 
 use crate::Session;
@@ -77,7 +77,7 @@ fn a_document_draws_its_headings_paragraphs_lists_and_code() {
     assert!(doc.world_bounds(kids[1]).unwrap().y0 > doc.world_bounds(kids[0]).unwrap().y1, "blocks stack top to bottom");
     assert_eq!(markdown(&s, d), SOURCE);
     // A click on any of its layers picks the document.
-    assert_eq!(figcraft_doc::geometry::select_target(doc, kids[1], &[], false), d);
+    assert_eq!(snipefig_doc::geometry::select_target(doc, kids[1], &[], false), d);
 }
 
 #[test]
@@ -103,9 +103,9 @@ fn editing_the_source_updates_the_blocks_in_place_and_undoes_in_one_step() {
 
 #[test]
 fn a_document_saves_reopens_and_exports_its_source_unchanged() {
-    let dir = std::env::temp_dir().join(format!("figcraft-markdown-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("snipefig-markdown-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("doc.figcraft").to_string_lossy().to_string();
+    let file = dir.join("doc.snipefig").to_string_lossy().to_string();
     let md = dir.join("doc.md").to_string_lossy().to_string();
     let source = format!("{SOURCE}\r\nTrailing *spaces*  \nand ~~~ marks\n");
     let mut s = Session::new();
@@ -163,7 +163,7 @@ fn the_document_tool_places_one_and_asks_for_its_source() {
     s.pointer(&PointerEvent::at(PointerKind::Up, 300.0, 200.0, 1.0)).unwrap();
     let [d] = s.selection()[..] else { panic!("one layer selected") };
     assert_eq!(markdown(&s, d), "");
-    assert_eq!(s.doc().unwrap().world_bounds(d).unwrap().origin(), figcraft_geom::Point::new(300.0, 200.0));
+    assert_eq!(s.doc().unwrap().world_bounds(d).unwrap().origin(), snipefig_geom::Point::new(300.0, 200.0));
     assert!(s.ui_requests.iter().any(|q| q.kind == "document.editSource" && q.data["id"] == json!(d)));
     assert_eq!(s.tool.tool, crate::ToolId::Move);
     // A double-click on it asks again.

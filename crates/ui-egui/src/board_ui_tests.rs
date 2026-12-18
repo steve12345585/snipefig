@@ -5,9 +5,9 @@
 //! and the marks design files and boards get.
 
 use egui::{Event, Key, Modifiers, PointerButton, Pos2, Rect, pos2};
-use figcraft_doc::{BoardItem, BoardShape, FileKind, NodeId, Routing, Stamp, board_color};
-use figcraft_engine::Session;
-use figcraft_engine::tools::ToolId;
+use snipefig_doc::{BoardItem, BoardShape, FileKind, NodeId, Routing, Stamp, board_color};
+use snipefig_engine::Session;
+use snipefig_engine::tools::ToolId;
 use serde_json::{Value, json};
 
 use crate::layers_drag_tests::Ui;
@@ -71,7 +71,7 @@ fn bar(u: &Ui) -> Option<Rect> {
 #[test]
 fn the_board_toolbar_picks_tools_with_their_colours_shapes_and_stamps() {
     let mut u = board();
-    pick_option(&mut u, 2, 5, figcraft_doc::BOARD_COLORS.len());
+    pick_option(&mut u, 2, 5, snipefig_doc::BOARD_COLORS.len());
     assert_eq!(u.app.session.tool.tool, ToolId::Sticky);
     assert_eq!(Some(u.app.session.tool.board.sticky), board_color("blue"));
     pick_option(&mut u, 3, 3, BoardShape::ALL.len());
@@ -80,7 +80,7 @@ fn the_board_toolbar_picks_tools_with_their_colours_shapes_and_stamps() {
     let star = BoardShape::ALL.iter().position(|b| *b == BoardShape::Star).unwrap();
     pick_option(&mut u, 3, star, BoardShape::ALL.len());
     assert_eq!(u.app.session.tool.board.shape, BoardShape::Star);
-    let stamps = Stamp::ALL.len() + figcraft_doc::Sticker::ALL.len();
+    let stamps = Stamp::ALL.len() + snipefig_doc::Sticker::ALL.len();
     pick_option(&mut u, 7, 1, stamps);
     assert_eq!((u.app.session.tool.tool, u.app.session.tool.board.stamp), (ToolId::Stamp, Stamp::Heart));
     // The connector's button picks it; the ink group's flyout lists the marker's siblings.
@@ -96,7 +96,7 @@ fn the_board_toolbar_picks_tools_with_their_colours_shapes_and_stamps() {
 /// picked, a click on the board places it there, stuck to the sticky under it.
 #[test]
 fn the_stamp_flyout_picks_a_sticker_that_a_click_places() {
-    use figcraft_doc::Sticker;
+    use snipefig_doc::Sticker;
     let mut u = board();
     let sticky = id(&u.app.session.execute("board.sticky", &json!({"x": 0, "y": 0})).unwrap());
     u.ctx.enable_accesskit();
@@ -161,7 +161,7 @@ fn the_selection_bar_recolours_reshapes_and_restyles() {
     // Text size L: after the colours (208) and the shape menu (52), the third of the 30-wide cells.
     let r = bar(&u).unwrap();
     click(&mut u, pos2(r.min.x + 208.0 + 52.0 + 2.0 * 30.0 + 14.0, cy));
-    let text = figcraft_engine::board::text_of(u.app.session.doc().unwrap(), shape).unwrap();
+    let text = snipefig_engine::board::text_of(u.app.session.doc().unwrap(), shape).unwrap();
     assert_eq!(u.app.session.doc().unwrap().node(text).unwrap().kind.text().unwrap().style.font_size, 24.0);
     // The shape menu is a grid of the outlines, named for hover and screen readers.
     u.ctx.enable_accesskit();
@@ -211,7 +211,7 @@ fn a_board_you_only_view_offers_no_bar() {
     let st = id(&h.app.session.execute("board.sticky", &json!({"x": 0, "y": 0})).unwrap());
     h.frames(2);
     assert!(bar_shown(&h.ctx), "the bar shows for the selected sticky");
-    crate::live_server_tests::joined(&mut h, figcraft_engine::live::Access::View);
+    crate::live_server_tests::joined(&mut h, snipefig_engine::live::Access::View);
     h.app.session.execute("select.set", &json!({"ids": [st]})).unwrap();
     h.frames(2);
     assert!(h.app.session.active_read_only().is_some());
@@ -251,7 +251,7 @@ fn the_next_sticky_from_the_keyboard_goes_on_typing() {
     crate::menus::invoke(&mut u.app, "board.nextSticky");
     let doc = u.app.session.doc().unwrap();
     let te = u.app.session.ds().unwrap().text_edit.clone().expect("typing in the new sticky");
-    let owner = figcraft_engine::board::owner_of_text(doc, te.id).unwrap();
+    let owner = snipefig_engine::board::owner_of_text(doc, te.id).unwrap();
     assert_eq!(doc.node(owner).unwrap().transform.translation().x, 224.0);
 }
 
@@ -263,11 +263,11 @@ fn the_next_shape_from_the_keyboard_comes_connected_and_goes_on_typing() {
     crate::menus::invoke(&mut u.app, "board.nextSticky");
     let doc = u.app.session.doc().unwrap();
     let te = u.app.session.ds().unwrap().text_edit.clone().expect("typing in the new shape");
-    let b = figcraft_engine::board::owner_of_text(doc, te.id).unwrap();
+    let b = snipefig_engine::board::owner_of_text(doc, te.id).unwrap();
     assert!(matches!(doc.node(b).unwrap().board, Some(BoardItem::Shape { shape: BoardShape::Diamond, .. })));
     let joined = doc.nodes().any(|n| {
-        matches!(&n.board, Some(BoardItem::Connector(k)) if k.from == figcraft_doc::End::Node { node: a, side: figcraft_doc::Side::Right, at: None }
-            && k.to == figcraft_doc::End::Node { node: b, side: figcraft_doc::Side::Left, at: None })
+        matches!(&n.board, Some(BoardItem::Connector(k)) if k.from == snipefig_doc::End::Node { node: a, side: snipefig_doc::Side::Right, at: None }
+            && k.to == snipefig_doc::End::Node { node: b, side: snipefig_doc::Side::Left, at: None })
     });
     assert!(joined, "a connector from the first shape's right side to the new one's left");
 }
@@ -279,15 +279,15 @@ fn a_board_page_has_a_dot_grid_under_its_layers_thinned_out_zoomed_out() {
     u.app.session.execute("view.zoom100", &json!({})).unwrap();
     u.frame(vec![]);
     let t = crate::theme::Tokens::get(&u.ctx);
-    let page = figcraft_doc::BOARD_PAGE;
+    let page = snipefig_doc::BOARD_PAGE;
     let bg = egui::Color32::from_rgb((page.r * 255.0).round() as u8, (page.g * 255.0).round() as u8, (page.b * 255.0).round() as u8);
     let dots = crate::board_bar::dots(&u.app, bg, &t).expect("a board has dots");
     assert!(dots.color.a > 0.0 && dots.color.r < 0.5, "dark dots on the light page: {:?}", dots.color);
     // The canvas render draws them on the page, and the layers over them.
     let ds = u.app.session.ds().unwrap();
-    let view = figcraft_render::View { origin: (-60.0, -60.0), scale: 1.0, width: 400, height: 400 };
-    let opts = figcraft_render::Options { dots: Some(dots), ..Default::default() };
-    let pix = figcraft_render::render_view(&ds.doc, ds.page, &view, &opts).unwrap();
+    let view = snipefig_render::View { origin: (-60.0, -60.0), scale: 1.0, width: 400, height: 400 };
+    let opts = snipefig_render::Options { dots: Some(dots), ..Default::default() };
+    let pix = snipefig_render::render_view(&ds.doc, ds.page, &view, &opts).unwrap();
     let at = |x: f64, y: f64| {
         let p = pix.pixel((x + 60.0) as u32, (y + 60.0) as u32).unwrap();
         [p.red(), p.green(), p.blue()]
@@ -381,11 +381,11 @@ fn board_highlighter_preview_multiplies_with_the_same_backdrop_as_the_committed_
         u.app.run("tool.highlighter", json!({"color": "#3067A9"}));
         u.frame(vec![]);
         let scale = f64::from(u.ctx.pixels_per_point()) * u.app.session.ds().unwrap().view.zoom;
-        let view = figcraft_render::View { origin: (0.0, 0.0), scale, width: 128, height: 64 };
-        let opts = figcraft_render::Options { background: figcraft_color::Color::from_hex(background), ..Default::default() };
+        let view = snipefig_render::View { origin: (0.0, 0.0), scale, width: 128, height: 64 };
+        let opts = snipefig_render::Options { background: snipefig_color::Color::from_hex(background), ..Default::default() };
         let render = |u: &Ui| {
             let ds = u.app.session.ds().unwrap();
-            figcraft_render::render_view(&u.app.canvas_document(ds).0, ds.page, &view, &opts).unwrap().data().to_vec()
+            snipefig_render::render_view(&u.app.canvas_document(ds).0, ds.page, &view, &opts).unwrap().data().to_vec()
         };
         let original = render(&u);
         let undo = u.app.session.undo_labels(10);
@@ -459,7 +459,7 @@ fn preferences_set_the_board_grid_and_the_default_dots_keep_their_size() {
     assert!(has_text(&shapes, "Board grid") && has_text(&shapes, "Spacing"));
     assert!(!has_text(&shapes, "Strong line every") && !has_text(&shapes, "Reset grid"), "dots, as usual");
     click(&mut u, text_center(&shapes, "Graph paper"));
-    assert_eq!(u.app.session.prefs.board_grid.style, figcraft_engine::board_grid::GridStyle::Graph);
+    assert_eq!(u.app.session.prefs.board_grid.style, snipefig_engine::board_grid::GridStyle::Graph);
     let shapes = flat(&u.frame_output(vec![]).shapes);
     assert!(has_text(&shapes, "Strong line every"), "graph paper's cells per strong line");
     click(&mut u, text_center(&shapes, "Reset grid"));
@@ -493,7 +493,7 @@ fn the_bars_colours_go_on_the_picked_cell_or_the_whole_table() {
     let (a, b) = (cell_of(&u, 1, 1), cell_of(&u, 1, 0));
     let at = u.app.to_screen(240.0, 60.0);
     click(&mut u, at);
-    assert_eq!(figcraft_engine::board_table::active_cell(&u.app.session), Some(a));
+    assert_eq!(snipefig_engine::board_table::active_cell(&u.app.session), Some(a));
     let blue = swatch(&mut u);
     click(&mut u, blue);
     assert!(filled(&u, a) && !filled(&u, b), "only the picked cell");
@@ -502,7 +502,7 @@ fn the_bars_colours_go_on_the_picked_cell_or_the_whole_table() {
     click(&mut u, off);
     click(&mut u, at);
     assert_eq!(u.app.session.selection(), [t]);
-    assert_eq!(figcraft_engine::board_table::active_cell(&u.app.session), None);
+    assert_eq!(snipefig_engine::board_table::active_cell(&u.app.session), None);
     let blue = swatch(&mut u);
     click(&mut u, blue);
     assert!(filled(&u, b), "the whole table");
@@ -536,12 +536,12 @@ fn cmd_while_moving_a_connector_end_places_it_on_the_object() {
         u.frame_with(vec![], mods);
     };
     drag(&mut u, Modifiers::COMMAND);
-    assert_eq!(end(&u), figcraft_doc::End::Node { node: b, side: figcraft_doc::Side::Auto, at: Some([0.75, 0.25]) });
+    assert_eq!(end(&u), snipefig_doc::End::Node { node: b, side: snipefig_doc::Side::Auto, at: Some([0.75, 0.25]) });
     u.app.run("edit.undo", json!({}));
     u.app.run("select.set", json!({"ids": [k]}));
     u.frame(vec![]);
     drag(&mut u, Modifiers::NONE);
-    assert!(matches!(end(&u), figcraft_doc::End::Node { at: None, side: figcraft_doc::Side::Right, .. }), "{:?}", end(&u));
+    assert!(matches!(end(&u), snipefig_doc::End::Node { at: None, side: snipefig_doc::Side::Right, .. }), "{:?}", end(&u));
 }
 
 /// `board.mindMap` at the page's origin: the first node, its three children and their branches.
@@ -557,7 +557,7 @@ pub(crate) fn mind_map(u: &mut Ui) -> (NodeId, [NodeId; 3], [NodeId; 3]) {
 /// The node whose text is being typed in.
 fn typing_in(u: &Ui) -> Option<NodeId> {
     let te = u.app.session.ds().ok()?.text_edit.clone()?;
-    figcraft_engine::board::owner_of_text(u.app.session.doc().ok()?, te.id)
+    snipefig_engine::board::owner_of_text(u.app.session.doc().ok()?, te.id)
 }
 
 /// The layer a mind map branch arrives at `n` from.
@@ -577,7 +577,7 @@ fn middle(u: &Ui, n: NodeId) -> f64 {
 }
 
 fn text_of_node(u: &Ui, n: NodeId) -> String {
-    let t = figcraft_engine::board::text_of(u.app.session.doc().unwrap(), n).unwrap();
+    let t = snipefig_engine::board::text_of(u.app.session.doc().unwrap(), n).unwrap();
     u.app.session.doc().unwrap().node(t).unwrap().kind.text().unwrap().characters.clone()
 }
 
@@ -684,7 +684,7 @@ fn the_bar_colours_and_sizes_a_node_and_restyles_a_branch_without_line_types() {
     select(&mut u, &[c0]);
     let r = bar(&u).expect("the bar shows");
     assert_eq!(r.width(), 436.0, "colours, text sizes, then the layout menu");
-    let text = figcraft_engine::board::text_of(u.app.session.doc().unwrap(), c0).unwrap();
+    let text = snipefig_engine::board::text_of(u.app.session.doc().unwrap(), c0).unwrap();
     let ink = u.app.session.doc().unwrap().node(text).unwrap().fills.clone();
     click(&mut u, pos2(r.min.x + 8.0 + 5.0 * 24.0 + 10.0, r.center().y));
     assert_ne!(u.app.session.doc().unwrap().node(text).unwrap().fills, ink);
@@ -697,7 +697,7 @@ fn the_bar_colours_and_sizes_a_node_and_restyles_a_branch_without_line_types() {
     crate::board_line_tests::pick(&mut u, 232.0 + 31.0, "Circle");
     let doc = u.app.session.doc().unwrap();
     let line = doc.node(lines[1]).unwrap();
-    assert_eq!(line.stroke.cap_start, figcraft_doc::StrokeCap::CircleFilled);
+    assert_eq!(line.stroke.cap_start, snipefig_doc::StrokeCap::CircleFilled);
     assert!(matches!(&line.board, Some(BoardItem::Connector(c)) if c.routing == Routing::Curved && c.branch));
     assert_eq!(doc.world_bounds(c1).unwrap(), child, "the child has not moved");
     // A branch with an ordinary connector keeps the line types.
@@ -766,7 +766,7 @@ fn cmd_enter_is_the_mind_maps_only_on_a_mind_map_node() {
 fn a_selected_sticky_has_a_size_menu_instead_of_the_size_cells() {
     let mut u = board();
     let r = u.app.session.execute("board.sticky", &json!({"x": 0, "y": 0, "text": "Alpha"})).unwrap();
-    let note = figcraft_engine::board::text_of(u.app.session.doc().unwrap(), id(&r)).unwrap();
+    let note = snipefig_engine::board::text_of(u.app.session.doc().unwrap(), id(&r)).unwrap();
     u.frame(vec![]);
     u.frame(vec![]);
     let shapes = flat(&u.frame_output(vec![]).shapes);
@@ -788,7 +788,7 @@ fn a_selected_sticky_has_a_size_menu_instead_of_the_size_cells() {
     assert!(has_text(&shapes, "Large") && !has_text(&shapes, "Small"), "the menu reads Large");
 }
 
-fn code_language(u: &Ui, block: NodeId) -> Option<figcraft_doc::CodeLanguage> {
+fn code_language(u: &Ui, block: NodeId) -> Option<snipefig_doc::CodeLanguage> {
     match u.app.session.doc().unwrap().node(block)?.board {
         Some(BoardItem::CodeBlock { language }) => Some(language),
         _ => None,
@@ -813,7 +813,7 @@ fn the_text_flyout_and_the_backtick_key_choose_the_code_block_tool_a_click_place
     let block = typing_in(&u).expect("typing in the new block");
     let b = u.app.session.doc().unwrap().world_bounds(block).unwrap();
     assert!((b.center().x - p.x).abs() < 0.01 && (b.center().y - p.y).abs() < 0.01, "{b:?} round {p:?}");
-    assert_eq!(code_language(&u, block), Some(figcraft_doc::CodeLanguage::Typescript));
+    assert_eq!(code_language(&u, block), Some(snipefig_doc::CodeLanguage::Typescript));
     u.frame(vec![Event::Text("let a = 1;".into())]);
     assert_eq!(text_of_node(&u, block), "let a = 1;");
     assert_eq!(u.app.session.tool.tool, ToolId::Move);
@@ -833,13 +833,13 @@ fn a_selected_code_block_has_a_language_menu() {
         assert!(has_text(&shapes, name), "{name:?} in the menu");
     }
     click(&mut u, text_center(&shapes, "    Python"));
-    assert_eq!(code_language(&u, block), Some(figcraft_doc::CodeLanguage::Python));
+    assert_eq!(code_language(&u, block), Some(snipefig_doc::CodeLanguage::Python));
     u.frame(vec![]);
     let shapes = flat(&u.frame_output(vec![]).shapes);
     assert!(has_text(&shapes, "Python") && !has_text(&shapes, "TypeScript"), "the menu reads Python");
     // Undo puts the language back.
     u.app.run("edit.undo", json!({}));
-    assert_eq!(code_language(&u, block), Some(figcraft_doc::CodeLanguage::Typescript));
+    assert_eq!(code_language(&u, block), Some(snipefig_doc::CodeLanguage::Typescript));
 }
 
 /// The outline of a board shape item, whatever else it keeps (`fit`).

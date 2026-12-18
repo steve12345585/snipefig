@@ -4,8 +4,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use figcraft_color::{Paint, PaintKind};
-use figcraft_doc::{Collection, Document, Mode, NodeId, NodeKind, Style, StyleKind, Variable, VariableId, VariableType, VariableValue};
+use snipefig_color::{Paint, PaintKind};
+use snipefig_doc::{Collection, Document, Mode, NodeId, NodeKind, Style, StyleKind, Variable, VariableId, VariableType, VariableValue};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 

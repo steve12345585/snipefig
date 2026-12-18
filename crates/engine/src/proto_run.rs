@@ -5,9 +5,9 @@
 
 use std::collections::HashMap;
 
-use figcraft_doc::proto::{Action, ConditionalBlock, Expr, Interaction};
-use figcraft_doc::{Document, NodeId, NodeKind, VariableType, VariableValue};
-use figcraft_geom::Rect;
+use snipefig_doc::proto::{Action, ConditionalBlock, Expr, Interaction};
+use snipefig_doc::{Document, NodeId, NodeKind, VariableType, VariableValue};
+use snipefig_geom::Rect;
 use serde_json::Value;
 
 use crate::cmd::styles::apply_bindings;

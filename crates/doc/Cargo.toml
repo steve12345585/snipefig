@@ -1,9 +1,9 @@
 [package]
-name = "figcraft-doc"
+name = "snipefig-doc"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "FigCraft document model: pages, the node tree, properties, components, styles, variables, prototype data"
+description = "SnipeFig document model: pages, the node tree, properties, components, styles, variables, prototype data"
 
 [lints]
 workspace = true
@@ -13,8 +13,8 @@ workspace = true
 test-support = []
 
 [dependencies]
-figcraft-geom = { workspace = true }
-figcraft-color = { workspace = true }
+snipefig-geom = { workspace = true }
+snipefig-color = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

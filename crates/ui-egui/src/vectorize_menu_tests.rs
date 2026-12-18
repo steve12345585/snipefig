@@ -2,8 +2,8 @@
 //! image only for one), and choosing it replaces the image layer with its traced group.
 
 use egui::Pos2;
-use figcraft_doc::{NodeId, NodeKind};
-use figcraft_engine::params::id_of;
+use snipefig_doc::{NodeId, NodeKind};
+use snipefig_engine::params::id_of;
 use serde_json::json;
 
 use crate::crop_image_tests::setup;
@@ -53,7 +53,7 @@ fn edit_in_photocraft_without_photocraft_says_how_to_edit_the_file() {
     let at = text_center(&flat(&u.frame_output(vec![]).shapes), "Edit in PhotoCraft");
     u.button(at, true);
     u.button(at, false);
-    let paths = figcraft_engine::cmd::image::edit_paths(&u.app.session);
+    let paths = snipefig_engine::cmd::image::edit_paths(&u.app.session);
     assert!(matches!(paths.as_slice(), [p] if std::path::Path::new(p).is_file()), "the image is written and linked");
     assert!(u.app.ui.toast.as_ref().is_some_and(|t| t.0.contains("PhotoCraft couldn't be started")), "the user is told");
     let _ = std::fs::remove_file(&paths[0]);

@@ -21,15 +21,15 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119
 ## Changing code
 
 8. A PR SHOULD cover one issue and change nothing the fix does not need, except refactors; open an issue for other bugs you find. Moving code and changing behaviour SHOULD be separate PRs, so a move reviews as a move.
-9. Reusable parsers, codecs, protocols and widgets SHOULD live in storytold/craft-libs: extend it instead of adding an app copy. A move is its own PR that keeps behaviour, limits, attribution and tests; app-specific policy stays in the app. An app SHOULD NOT depend on another app's crates.
-10. Git dependencies SHOULD come only from storytold, with all storytold/craft-libs crates at one `rev` that is merged on storytold/craft-libs `main`; a `rev` move is its own PR.
+9. Reusable parsers, codecs, protocols and widgets SHOULD live in steve12345585/snipe-libs: extend it instead of adding an app copy. A move is its own PR that keeps behaviour, limits, attribution and tests; app-specific policy stays in the app. An app SHOULD NOT depend on another app's crates.
+10. Git dependencies SHOULD come only from storytold, with all steve12345585/snipe-libs crates at one `rev` that is merged on steve12345585/snipe-libs `main`; a `rev` move is its own PR.
 11. Apps SHOULD be Rust only: no handwritten JavaScript or TypeScript, Tauri, Electron or webview.
 12. Calendar dates SHOULD use `chrono`; code SHOULD NOT hand-roll calendar or UTC math.
 13. Fix the code a lint reports; you SHOULD NOT silence it with an `allow` attribute or a lint-config edit. Non-test code SHOULD NOT panic; `unsafe`, with its `allow(unsafe_code)`, belongs only in modules `## This repository` names, each block with a `// SAFETY:` comment.
 14. Panels SHOULD change engine state only through registered commands, so the automation interface can do everything a panel does. Colours, sizes and fonts SHOULD come from theme tokens, so every theme applies. Every feature SHOULD also work without the GUI, through the automation interface.
 15. You SHOULD NOT present unsupported, partial or placeholder behaviour as success: tell the user, in the GUI and in CLI and automation results.
-16. User-facing text SHOULD go through the translation system with English as the key. Feature PRs SHOULD add English only; translations are added in storytold/craft-i18n. A missing translation shows in English and SHOULD NOT block a PR or release.
-17. Workflows SHOULD call storytold/craft-common-actions. A feature or fix PR SHOULD NOT change `.github/workflows/`; a CI change goes in its own PR, for its own review.
+16. User-facing text SHOULD go through the translation system with English as the key. Feature PRs SHOULD add English only; translations are added in steve12345585/Snipe-i18n. A missing translation shows in English and SHOULD NOT block a PR or release.
+17. Workflows SHOULD call steve12345585/snipe-common-actions. A feature or fix PR SHOULD NOT change `.github/workflows/`; a CI change goes in its own PR, for its own review.
 18. Agent entry points (`<app>-cli mcp`) MUST refuse to start without `--automation-read-root` and `--automation-write-root` and refuse file access outside them.
 19. An append-only progress log SHOULD get a new fragment file per change, at the path `## This repository` names, instead of editing the log, so parallel PRs don't conflict.
 20. You MUST keep secrets and personal details, except credits a person consented to, out of code, logs, fixtures and requests. You MUST report a vulnerability through the repository's private security advisory, never in public.
@@ -40,7 +40,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119
 
 23. You MUST NOT copy another product's code, assets or wording, and MUST NOT read GPL, LGPL or AGPL source. An agent that operates a proprietary app MUST only write a behaviour specification; an agent that writes code MUST NOT operate that app or read its install. Before learning from another product or adding an asset or fixture: read standards/clean-room.md.
 24. Every asset and fixture MUST be our own work or allowed by the clean-room standard, with its provenance recorded in the same change.
-25. Font files SHOULD go in storytold/craft-fonts, not other repositories. Before adding or embedding a font, read standards/licences.md.
+25. Font files SHOULD go in steve12345585/snipe-fonts, not other repositories. Before adding or embedding a font, read standards/licences.md.
 26. A new dependency's licence MUST be on standards/licences.md; one not on it needs a merged RFC first, so leave the dependency out until then.
 
 ## Tests
@@ -63,7 +63,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119
 ## This repository
 <!-- craft-agents:end -->
 
-FigCraft is an open-source, pure-Rust (egui) design app (Figma-class): interface design, auto layout, components and variants, styles and variables, prototyping and inspection. It runs natively on macOS, Windows, Linux and FreeBSD, and in the browser via WASM.
+SnipeFig is an open-source, pure-Rust (egui) design app (Figma-class): interface design, auto layout, components and variants, styles and variables, prototyping and inspection. It runs natively on macOS, Windows, Linux and FreeBSD, and in the browser via WASM.
 
 ### Layout
 - `crates/*` by layer, enforced by `cargo xtask layers`: geom and color (L0), doc (L1), layout, text, pathops, plugin, collab (L2), render and format (L3), svg, pdf and vectordrawable (L4), engine (L5), ui-egui, mcp and collab-net (L6), then `apps/`. Nothing below L6 depends on egui, eframe, rfd or winit, so the UI crate is swappable.
@@ -76,10 +76,10 @@ FigCraft is an open-source, pure-Rust (egui) design app (Figma-class): interface
 For the crates you changed: `cargo fmt`, `cargo clippy -p <crate> --all-targets`, `cargo test -p <crate>`. Repository-wide steps when they apply: `cargo xtask layers`, `cargo xtask assets`, `cargo xtask wasm`, `cargo xtask parity`. `cargo xtask ci` runs them together.
 
 ### Paths and conventions
-- `unsafe`: none in the workspace; `Cargo.toml` sets `unsafe_code = "forbid"`. The plug-in SDK in `plugins/sdk` is outside the workspace and uses `unsafe` for the WebAssembly host calls. `figcraft_engine::guard` catches a panic at every engine entry point.
-- Attribution file: [`ATTRIBUTION.md`](ATTRIBUTION.md); `cargo xtask assets` fails on an unlisted file under `assets/`, `docs/brand/` or `docs/images/`. Licences: `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`; `docs/brand/LICENSE-brand.txt` for the ArtCraft logos.
-- UI icons are drawn in code (`crates/ui-egui/src/icons.rs`). The app icon is `assets/app-icon/figcraft.svg` (`assets/app-icon/README.md`); `cargo xtask icon` renders the PNGs and `.ico`.
-- Fonts come from [storytold/craft-fonts](https://github.com/storytold/craft-fonts) through the optional `CRAFT_FONTS_DIR` build input (`.cargo/config.toml` points it at `../craft-fonts`; `crates/text/build.rs` embeds it). Without it, system fonts are scanned at runtime.
-- Run: `cargo run -p figcraft -- --control <port> [file]`; drive it with JSON lines (`engine.execute`, `ui.screenshot`). Headless: `figcraft-cli` (`info`, `export`, `run`, `commands`, `mcp`); for an agent, build it (`cargo build --release -p figcraft-cli`) and register it with your agent tool as a stdio MCP server by its absolute path: in the open window, turn on agents for FigCraft (Preferences › AI agents… › Let AI agents use this window; with the Craft suite's `AI-MCP` flag, the ArtCraft Launcher's Settings › AI agents switch instead) and register `<repo>/target/release/figcraft-cli mcp --automation-read-root DIR --automation-write-root DIR` with roots that hold FigCraft's agent folders; without a window, `<repo>/target/release/figcraft-cli mcp --headless --automation-read-root DIR --automation-write-root DIR`; every path a call names stays inside those folders, while FigCraft's own folders, such as the icons folder `icons.search` lists and `icons.insert` reads, are not confined (`docs/mcp.md`).
+- `unsafe`: none in the workspace; `Cargo.toml` sets `unsafe_code = "forbid"`. The plug-in SDK in `plugins/sdk` is outside the workspace and uses `unsafe` for the WebAssembly host calls. `snipefig_engine::guard` catches a panic at every engine entry point.
+- Attribution file: [`ATTRIBUTION.md`](ATTRIBUTION.md); `cargo xtask assets` fails on an unlisted file under `assets/`, `docs/brand/` or `docs/images/`. Licences: `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`; `docs/brand/LICENSE-brand.txt` for the Snipe logos.
+- UI icons are drawn in code (`crates/ui-egui/src/icons.rs`). The app icon is `assets/app-icon/snipefig.svg` (`assets/app-icon/README.md`); `cargo xtask icon` renders the PNGs and `.ico`.
+- Fonts come from [steve12345585/snipe-fonts](https://github.com/steve12345585/snipe-fonts) through the optional `CRAFT_FONTS_DIR` build input (`.cargo/config.toml` points it at `../craft-fonts`; `crates/text/build.rs` embeds it). Without it, system fonts are scanned at runtime.
+- Run: `cargo run -p snipefig -- --control <port> [file]`; drive it with JSON lines (`engine.execute`, `ui.screenshot`). Headless: `snipefig-cli` (`info`, `export`, `run`, `commands`, `mcp`); for an agent, build it (`cargo build --release -p snipefig-cli`) and register it with your agent tool as a stdio MCP server by its absolute path: in the open window, turn on agents for SnipeFig (Preferences › AI agents… › Let AI agents use this window; with the Craft suite's `AI-MCP` flag, the Snipe Hub's Settings › AI agents switch instead) and register `<repo>/target/release/snipefig-cli mcp --automation-read-root DIR --automation-write-root DIR` with roots that hold SnipeFig's agent folders; without a window, `<repo>/target/release/snipefig-cli mcp --headless --automation-read-root DIR --automation-write-root DIR`; every path a call names stays inside those folders, while SnipeFig's own folders, such as the icons folder `icons.search` lists and `icons.insert` reads, are not confined (`docs/mcp.md`).
 - Contributor credits: `docs/contributors.md`.
 - `plan/` is an optional gitignored notebook.

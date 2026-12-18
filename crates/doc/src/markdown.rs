@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use figcraft_color::Color;
+use snipefig_color::Color;
 
 use crate::{CodeLanguage, MAX_LIST_INDENT};
 

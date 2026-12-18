@@ -5,8 +5,8 @@
 //! none by default.
 
 use egui::{Key, Modifiers};
-use figcraft_engine::Session;
-use figcraft_engine::keymap::{display, primary};
+use snipefig_engine::Session;
+use snipefig_engine::keymap::{display, primary};
 use serde_json::json;
 
 use crate::layers_drag_tests::Ui;

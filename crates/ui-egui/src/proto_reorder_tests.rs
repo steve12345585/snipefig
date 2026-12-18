@@ -4,9 +4,9 @@
 //! the editor.
 
 use egui::{Event, Pos2, vec2};
-use figcraft_doc::NodeId;
-use figcraft_doc::proto::Action;
-use figcraft_engine::Session;
+use snipefig_doc::NodeId;
+use snipefig_doc::proto::Action;
+use snipefig_engine::Session;
 use serde_json::json;
 
 use crate::list_drag::grip_id;

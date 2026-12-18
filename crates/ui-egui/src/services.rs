@@ -1,5 +1,5 @@
 use super::{Arc, FigApp, Future, PathBuf, Pin, Session, Value, Wake, i18n, json};
-use figcraft_engine::cmd::file::FileSnapshot;
+use snipefig_engine::cmd::file::FileSnapshot;
 
 pub const MAX_CLIPBOARD_PNG_BYTES: usize = 256 * 1024 * 1024;
 
@@ -119,7 +119,7 @@ pub trait Services {
     }
     /// Keep the preferences now (the installed plugins or their settings changed), as the app
     /// does when it quits.
-    fn save_prefs(&mut self, _prefs: &figcraft_engine::Prefs) {}
+    fn save_prefs(&mut self, _prefs: &snipefig_engine::Prefs) {}
     /// Why the last [`save_prefs`](Self::save_prefs) didn't keep the preferences, once: the app
     /// tells the person ([`FigApp::save_prefs`](crate::FigApp::save_prefs)).
     fn prefs_not_saved(&mut self) -> Option<String> {
@@ -133,7 +133,7 @@ pub trait Services {
         None
     }
     /// The controller buttons held now on any controller: bit i is standard gamepad layout index i
-    /// (0 the bottom face button … 16 home; `figcraft_doc::proto::GAMEPAD_BUTTONS`). The prototype
+    /// (0 the bottom face button … 16 home; `snipefig_doc::proto::GAMEPAD_BUTTONS`). The prototype
     /// player asks every frame while its prototype has gamepad triggers.
     fn gamepad_held(&mut self) -> u32 {
         0
@@ -208,13 +208,13 @@ pub fn unreadable(name: &str) -> String {
 /// Why a document handed to a page hosting the browser build counts as not saved when the page
 /// never answered: it waited `ms` milliseconds (shown in seconds to a tenth: "1.5 seconds").
 pub fn save_unconfirmed(ms: u64) -> String {
-    i18n::trn_decimal("the page hosting FigCraft didn't confirm it within {n} seconds", ms as f64 / 1000.0, 1, &[])
+    i18n::trn_decimal("the page hosting SnipeFig didn't confirm it within {n} seconds", ms as f64 / 1000.0, 1, &[])
 }
 
 /// Why a document handed to a page hosting the browser build counts as not saved when the page
 /// sent another file to open before answering.
 pub fn save_forgotten_on_open() -> String {
-    i18n::tr("the page hosting FigCraft opened another file before confirming it").to_string()
+    i18n::tr("the page hosting SnipeFig opened another file before confirming it").to_string()
 }
 
 /// What the page says once the browser build stopped on an internal error (in the browser a panic
@@ -228,12 +228,12 @@ pub fn browser_stopped(unsaved: usize, kept: Option<usize>) -> String {
         Some(0) => i18n::tr("Your unsaved files were too large for the browser to keep."),
         Some(_) => i18n::tr("Reload the page to get back the unsaved files the browser had room for."),
     };
-    format!("{} {next}", i18n::tr("FigCraft stopped because of an internal error."))
+    format!("{} {next}", i18n::tr("SnipeFig stopped because of an internal error."))
 }
 
 /// The largest file read in the browser: wasm has at most 4 GiB of memory, and a file's contents
 /// are held about three times on their way to `file.open` (the bytes, base64, decoded again).
-/// As large as one member of a `.figcraft` file may be.
+/// As large as one member of a `.snipefig` file may be.
 const MAX_BROWSER_FILE: f64 = (512u64 << 20) as f64;
 
 /// Checks a file of `size` bytes before the browser reads it (`Err`: what to tell the user).

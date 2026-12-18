@@ -1,7 +1,7 @@
 //! Animatable properties and their typed values.
 
-use figcraft_color::Color;
-use figcraft_geom::Vec2;
+use snipefig_color::Color;
+use snipefig_geom::Vec2;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::cmp::Ordering;

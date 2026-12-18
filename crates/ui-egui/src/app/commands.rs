@@ -6,7 +6,7 @@ use super::{
 impl FigApp {
     /// Dismiss the composer after a successful switch away from the Comment tool.
     pub(crate) fn clear_comment_draft_after_tool_set(&mut self, id: &str, succeeded: bool) {
-        if id == "tool.set" && succeeded && self.session.tool.tool != figcraft_engine::tools::ToolId::Comment {
+        if id == "tool.set" && succeeded && self.session.tool.tool != snipefig_engine::tools::ToolId::Comment {
             self.ui.comments.draft = None;
         }
     }
@@ -16,7 +16,7 @@ impl FigApp {
         self.run_command(id, &params).map_err(|e| self.failed(id, &e)).ok()
     }
 
-    fn run_command(&mut self, id: &str, params: &Value) -> figcraft_engine::Result<Value> {
+    fn run_command(&mut self, id: &str, params: &Value) -> snipefig_engine::Result<Value> {
         let layers_generation = self.session.clipboard.layers_generation;
         let r = self.session.execute(id, params);
         self.clear_comment_draft_after_tool_set(id, r.is_ok());
@@ -81,7 +81,7 @@ impl FigApp {
                 Some(result)
             }
             Err(error) => {
-                if !matches!(&error, figcraft_engine::EngineError::FigImportBudget(_)) || !import_report::offer_retry(self, id, params, false) {
+                if !matches!(&error, snipefig_engine::EngineError::FigImportBudget(_)) || !import_report::offer_retry(self, id, params, false) {
                     self.failed(id, &error);
                 }
                 None
@@ -91,7 +91,7 @@ impl FigApp {
 
     /// [`run_user`](Self::run_user) that hands its error back instead of showing it, for a caller
     /// that has something else to fall back on.
-    pub(crate) fn try_run_user(&mut self, id: &str, params: Value) -> figcraft_engine::Result<Value> {
+    pub(crate) fn try_run_user(&mut self, id: &str, params: Value) -> snipefig_engine::Result<Value> {
         let result = self.run_command(id, &params)?;
         self.user_ran(id, params, &result);
         Ok(result)
@@ -107,7 +107,7 @@ impl FigApp {
     }
 
     /// Show command `id`'s error.
-    pub(crate) fn failed(&mut self, id: &str, e: &figcraft_engine::EngineError) {
+    pub(crate) fn failed(&mut self, id: &str, e: &snipefig_engine::EngineError) {
         let msg = e.to_string();
         // A plugin's failure text may carry CR or terminal controls: log it escaped.
         log::warn!("{id}: {}", msg.escape_debug());
@@ -174,7 +174,7 @@ impl FigApp {
     fn edit_document_source(&mut self) {
         self.ui.right_tab = RightTab::Design;
         // Boards hide the Design panel until asked for: the field is in it.
-        self.ui.board_panel |= self.session.doc().is_ok_and(figcraft_engine::board::is_board);
+        self.ui.board_panel |= self.session.doc().is_ok_and(snipefig_engine::board::is_board);
         // So does a hidden interface, and a narrow window until its button opens the panel.
         if self.session.ds().is_ok_and(|d| d.view.ui_hidden) {
             self.run("view.toggleUi", json!({"on": false}));
@@ -199,11 +199,11 @@ impl FigApp {
                 "dialog.createFromColor" => crate::sampled_color::request(self, &r.data),
                 "panel.shortcuts" => self.ui.shortcuts_panel = !self.ui.shortcuts_panel,
                 "palette.actions" => menus::toggle_palette(&mut self.ui),
-                "panel.design" if self.session.doc().is_ok_and(figcraft_engine::board::is_board) => self.ui.board_panel = !self.ui.board_panel,
+                "panel.design" if self.session.doc().is_ok_and(snipefig_engine::board::is_board) => self.ui.board_panel = !self.ui.board_panel,
                 "panel.design" => self.ui.right_tab = RightTab::Design,
                 "board.editText" => {
-                    if let Some(id) = r.data.get("id").and_then(figcraft_engine::params::id_of)
-                        && let Err(e) = figcraft_engine::board::edit_text(&mut self.session, id)
+                    if let Some(id) = r.data.get("id").and_then(snipefig_engine::params::id_of)
+                        && let Err(e) = snipefig_engine::board::edit_text(&mut self.session, id)
                     {
                         self.toast(e.to_string());
                     }
@@ -266,7 +266,7 @@ impl FigApp {
                 "dialog.saveAs" => self.save_as_dialog(),
                 "dialog.colorProfile" => self.ui.color_profile = self.session.doc().ok().map(|d| d.color_profile),
                 "present" => {
-                    if let Some(start) = r.data.get("start").and_then(figcraft_engine::params::id_of) {
+                    if let Some(start) = r.data.get("start").and_then(snipefig_engine::params::id_of) {
                         if r.data.get("window").and_then(Value::as_bool) == Some(true) {
                             present::open_window(self, start);
                         } else {
@@ -302,7 +302,7 @@ impl FigApp {
                     }
                 }
                 "preview" => {
-                    if let Some(start) = r.data.get("start").and_then(figcraft_engine::params::id_of) {
+                    if let Some(start) = r.data.get("start").and_then(snipefig_engine::params::id_of) {
                         // The preview draws over the editor and must not stay behind the presenter.
                         tabs::pause_present(self);
                         self.ui.home = false;
@@ -312,7 +312,7 @@ impl FigApp {
                     }
                 }
                 "preview.close" => self.ui.preview = None,
-                "open.help" => self.services.open_url("https://getartcraft.com/apps/figcraft"),
+                "open.help" => self.services.open_url("https://github.com/steve12345585/snipefig"),
                 // A link in text activated while editing (`text.openLink`): the engine checked it
                 // is a web or mail link.
                 "open.url" => {
@@ -339,7 +339,7 @@ impl FigApp {
                     let target = r
                         .data
                         .get("id")
-                        .and_then(figcraft_engine::params::id_of)
+                        .and_then(snipefig_engine::params::id_of)
                         .zip(r.data.get("index").and_then(Value::as_u64))
                         .map(|(id, i)| (id, i as usize));
                     if r.data.get("picker").and_then(Value::as_bool) == Some(true) {
@@ -356,11 +356,11 @@ impl FigApp {
                     }
                 }
                 "canvas.renameLabel" => {
-                    self.ui.rename_label = r.data.get("id").and_then(figcraft_engine::params::id_of).map(|id| layers::Rename { id, start: true });
+                    self.ui.rename_label = r.data.get("id").and_then(snipefig_engine::params::id_of).map(|id| layers::Rename { id, start: true });
                 }
                 "layers.rename" => {
                     let ids: Vec<NodeId> =
-                        r.data.get("ids").and_then(Value::as_array).into_iter().flatten().filter_map(figcraft_engine::params::id_of).collect();
+                        r.data.get("ids").and_then(Value::as_array).into_iter().flatten().filter_map(snipefig_engine::params::id_of).collect();
                     if ids.len() > 1 {
                         dialogs::open_batch_rename(self, &ids);
                     } else {
@@ -379,7 +379,7 @@ impl FigApp {
                     // and take the keyboard later.
                     let shown =
                         |id| self.session.selection().contains(&id) && self.session.doc().is_ok_and(|d| d.node(id).is_some_and(|n| !n.is_page()));
-                    if let Some(id) = r.data.get("id").and_then(figcraft_engine::params::id_of).filter(|id| shown(*id)) {
+                    if let Some(id) = r.data.get("id").and_then(snipefig_engine::params::id_of).filter(|id| shown(*id)) {
                         self.ui.right_tab = RightTab::Inspect;
                         self.ui.dev.focus_new_note = Some(id);
                     }
@@ -418,7 +418,7 @@ impl FigApp {
         // The agents link follows the launcher's switch and the agent settings without a restart.
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(agents) = self.agents.as_mut() {
-            let consent = figcraft_engine::agents_consent(self.session.prefs.connect_agents);
+            let consent = snipefig_engine::agents_consent(self.session.prefs.connect_agents);
             agents.sync(&self.session.prefs.agents, consent, &self.session.prefs.agent_servers, &craft_ui::runtime::windows::WindowHost::of(ctx));
         }
         crate::control::background(self, ctx);

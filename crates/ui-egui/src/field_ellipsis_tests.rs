@@ -6,8 +6,8 @@
 use egui::accesskit::Node;
 use egui::epaint::{ClippedShape, Shape};
 use egui::{Event, Pos2, pos2};
-use figcraft_doc::NodeId;
-use figcraft_engine::Session;
+use snipefig_doc::NodeId;
+use snipefig_engine::Session;
 use serde_json::json;
 
 use crate::component_swap_default_tests::tree;

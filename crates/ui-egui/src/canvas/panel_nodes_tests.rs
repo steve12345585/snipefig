@@ -6,8 +6,8 @@
 use std::sync::Arc;
 
 use egui::{Color32, Context, Rect, pos2, vec2};
-use figcraft_doc::{Document, NodeId, NodeKind};
-use figcraft_engine::Session;
+use snipefig_doc::{Document, NodeId, NodeKind};
+use snipefig_engine::Session;
 use serde_json::{Value, json};
 
 use super::selection_cache_tests::drawn;

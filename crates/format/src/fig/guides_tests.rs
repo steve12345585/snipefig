@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use figcraft_doc::{Document, Guide, NodeId, NodeKind};
+use snipefig_doc::{Document, Guide, NodeId, NodeKind};
 
 use super::kiwi::Kv;
 use super::{Archive, EXPORT_SCHEMA, decode_canvas, export, import, pack_canvas};

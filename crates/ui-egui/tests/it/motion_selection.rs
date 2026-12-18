@@ -3,11 +3,11 @@
 //! timeline selection (the canvas keeps its layers), and a clip click opens its settings popover.
 
 use egui::{Event, Modifiers, PointerButton, Pos2, RawInput, Rect, vec2};
-use figcraft_doc::NodeId;
-use figcraft_doc::anim::motion::{self, AnimProperty, ClipKind, ClipMode};
-use figcraft_engine::Session;
-use figcraft_ui_egui::motion::{SelItem, set_open};
-use figcraft_ui_egui::{FigApp, NoServices};
+use snipefig_doc::NodeId;
+use snipefig_doc::anim::motion::{self, AnimProperty, ClipKind, ClipMode};
+use snipefig_engine::Session;
+use snipefig_ui_egui::motion::{SelItem, set_open};
+use snipefig_ui_egui::{FigApp, NoServices};
 use serde_json::json;
 
 struct Frames {

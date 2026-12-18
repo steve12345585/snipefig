@@ -5,9 +5,9 @@
 //! still refuses merging; a branch made outside the session that adds layers is refused instead
 //! of being sent for the server to refuse. Plus a fuzz test with random real commands.
 
-use figcraft_collab::sim::Rng;
-use figcraft_doc::ids::space_of;
-use figcraft_doc::{Document, NodeId};
+use snipefig_collab::sim::Rng;
+use snipefig_doc::ids::space_of;
+use snipefig_doc::{Document, NodeId};
 use serde_json::{Map, Value, json};
 
 use crate::Session;
@@ -122,10 +122,10 @@ fn update_from_main_takes_in_peers_edits_and_shows_in_the_branch_history() {
 #[test]
 fn a_view_link_still_refuses_merging() {
     let (mut s, script) = session();
-    s.execute("collab.join", &json!({"link": "figcraft://join?host=a:1&file=f&token=t"})).unwrap();
+    s.execute("collab.join", &json!({"link": "snipefig://join?host=a:1&file=f&token=t"})).unwrap();
     let mut doc = Document::new("Shared");
     let page = doc.first_page().unwrap();
-    let card = doc.create(page, figcraft_doc::NodeKind::Rectangle, "Card", 0.0, 0.0, 10.0, 10.0).unwrap();
+    let card = doc.create(page, snipefig_doc::NodeKind::Rectangle, "Card", 0.0, 0.0, 10.0, 10.0).unwrap();
     let (_server, id, welcome) = serve_as(&doc, Access::View);
     let mut you = info(Role::Guest, id);
     you.access = Access::View;
@@ -353,7 +353,7 @@ fn concurrent_conflicting_renames_on_a_shared_branch_converge_to_server_order() 
 
 #[test]
 fn rejected_merge_batch_leaves_shared_branch_active() {
-    let limits = figcraft_collab::Limits { max_changes: 2, ..figcraft_collab::Limits::default() };
+    let limits = snipefig_collab::Limits { max_changes: 2, ..snipefig_collab::Limits::default() };
     let mut room = Room::new_with_limits(base(), 2, 37, limits);
     room.settle();
     let (main0, _) = (room.s(0).active, room.s(1).active);
@@ -384,7 +384,7 @@ fn refused_branch_create_clears_shared_flag_and_surfaces_reason() {
     room.settle();
     let main0 = room.s(0).active;
     // Fill up to MAX_SHARED_BRANCHES on the server.
-    for i in 0..figcraft_collab::message::MAX_SHARED_BRANCHES {
+    for i in 0..snipefig_collab::message::MAX_SHARED_BRANCHES {
         ok(room.s(0), "doc.switch", json!({"index": main0}));
         ok(room.s(0), "branch.create", json!({"name": format!("B{i}")}));
         room.settle();
@@ -484,7 +484,7 @@ fn branch_versions_saved_while_disconnected_reach_everyone_on_reconnect() {
 }
 
 /// Branch `id`'s versions as `s` has them (its tab's when open).
-fn branch_versions(s: &Session, id: &str) -> Vec<figcraft_format::Version> {
+fn branch_versions(s: &Session, id: &str) -> Vec<snipefig_format::Version> {
     let main = s.docs[crate::branches::file_tab(s)].uid;
     crate::branches::current(s, main).into_iter().find(|b| b.id == id).unwrap().versions
 }
@@ -539,7 +539,7 @@ fn a_version_saved_while_a_peer_updates_the_branch_from_main_keeps_what_it_held(
 
 #[test]
 fn a_history_too_large_for_one_message_comes_back_whole_after_a_reconnect() {
-    let limits = figcraft_collab::Limits { max_message_bytes: 6_000, ..figcraft_collab::Limits::default() };
+    let limits = snipefig_collab::Limits { max_message_bytes: 6_000, ..snipefig_collab::Limits::default() };
     let mut room = Room::new_with_limits(base(), 2, 67, limits);
     room.settle();
     let (f, _) = frame_and_rect(room.server.document());
@@ -586,7 +586,7 @@ fn branch_with_a_large_version(room: &mut Room) -> String {
 
 #[test]
 fn a_rename_that_would_outgrow_a_message_is_refused_and_the_version_survives_a_reconnect() {
-    let limits = figcraft_collab::Limits { max_message_bytes: 4_000, ..figcraft_collab::Limits::default() };
+    let limits = snipefig_collab::Limits { max_message_bytes: 4_000, ..snipefig_collab::Limits::default() };
     let mut room = Room::new_with_limits(base(), 2, 71, limits);
     room.settle();
     let id = branch_with_a_large_version(&mut room);

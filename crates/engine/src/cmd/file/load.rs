@@ -10,11 +10,11 @@ pub(crate) fn recovered(path: &str) -> Result<DocState> {
 /// A recovery copy's bytes as a document with unsaved changes and no path (the browser keeps its
 /// copies in the page's storage, not in files).
 pub(crate) fn recovered_from(bytes: &[u8]) -> Result<DocState> {
-    let loaded = figcraft_format::load_bytes_with_versions(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
+    let loaded = snipefig_format::load_bytes_with_versions(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
     Ok(DocState::new(loaded.doc, None).with_versions(loaded.versions).with_branches(loaded.branches).unsaved())
 }
 
-/// The largest file opened or imported as a document. A `.figcraft` file keeps its images as
+/// The largest file opened or imported as a document. A `.snipefig` file keeps its images as
 /// they are, so a real one can be far larger than it unpacks to (#1313's took 7.4 GB); twice that
 /// opens, while a device, a pipe or an absurd file is refused before it is read (#1114).
 pub const MAX_DOCUMENT_FILE: u64 = 16 << 30;
@@ -35,7 +35,7 @@ pub(crate) fn read_capped(path: &str, max: u64) -> Result<Vec<u8>> {
 }
 
 /// Write `bytes` to `path` through a uniquely named, exclusively created staging file and one
-/// atomic rename (see [`figcraft_format::write_file_atomic`]): a failed or interrupted write never
+/// atomic rename (see [`snipefig_format::write_file_atomic`]): a failed or interrupted write never
 /// truncates `path`, and no file or symlink at a staging name is ever written through.
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn write(path: &str, bytes: &[u8]) -> Result<()> {
@@ -67,18 +67,18 @@ pub fn load(path: &str) -> Result<(Document, Vec<String>)> {
 }
 
 pub fn load_bytes(bytes: &[u8], name_hint: &str) -> Result<(Document, Vec<String>)> {
-    load_with(bytes, name_hint, None, &figcraft_format::rest::no_images, false).map(|(l, _, _)| (l.doc, l.issues))
+    load_with(bytes, name_hint, None, &snipefig_format::rest::no_images, false).map(|(l, _, _)| (l.doc, l.issues))
 }
 
 /// [`load`] with the version history, also telling whether the file was REST API file JSON. A REST
 /// import reads its variables from `variables`, else from a variables JSON next to the file.
-pub fn load_path(path: &str, variables: Option<&Value>) -> Result<(figcraft_format::Loaded, bool)> {
+pub fn load_path(path: &str, variables: Option<&Value>) -> Result<(snipefig_format::Loaded, bool)> {
     load_path_with_budget(path, variables, false).map(|(loaded, rest, _)| (loaded, rest))
 }
 
-pub(super) fn load_path_with_budget(path: &str, variables: Option<&Value>, higher: bool) -> Result<(figcraft_format::Loaded, bool, bool)> {
+pub(super) fn load_path_with_budget(path: &str, variables: Option<&Value>, higher: bool) -> Result<(snipefig_format::Loaded, bool, bool)> {
     #[cfg(not(target_arch = "wasm32"))]
-    if ext(path) == "figcraft"
+    if ext(path) == "snipefig"
         && let Some(mut loaded) = crate::file_access::load_native_file(path, MAX_DOCUMENT_FILE)?
     {
         if loaded.doc.name.is_empty() || loaded.doc.name == "Untitled" {
@@ -104,9 +104,9 @@ pub(super) fn load_with(
     bytes: &[u8],
     name_hint: &str,
     variables: Option<&Value>,
-    images: figcraft_format::rest::ImageResolver,
+    images: snipefig_format::rest::ImageResolver,
     higher: bool,
-) -> Result<(figcraft_format::Loaded, bool, bool)> {
+) -> Result<(snipefig_format::Loaded, bool, bool)> {
     let (mut loaded, rest, retryable) = load_any(bytes, name_hint, variables, images, higher)?;
     let notes = crate::components::break_component_cycles(&mut loaded.doc);
     loaded.issues.extend(notes);
@@ -117,47 +117,47 @@ fn load_any(
     bytes: &[u8],
     name_hint: &str,
     variables: Option<&Value>,
-    images: figcraft_format::rest::ImageResolver,
+    images: snipefig_format::rest::ImageResolver,
     higher: bool,
-) -> Result<(figcraft_format::Loaded, bool, bool)> {
+) -> Result<(snipefig_format::Loaded, bool, bool)> {
     match ext(name_hint).as_str() {
         "svg" => {
             let mut doc = Document::new(file_stem(name_hint));
             let page = doc.first_page().ok_or(EngineError::NoDocument)?;
-            let notes = figcraft_svg::import_svg_with_notes(&mut doc, bytes, page, 0.0, 0.0, &file_stem(name_hint))
+            let notes = snipefig_svg::import_svg_with_notes(&mut doc, bytes, page, 0.0, 0.0, &file_stem(name_hint))
                 .map_err(|e| EngineError::Other(e.to_string()))?
                 .notes;
-            Ok((figcraft_format::Loaded { issues: notes, ..doc.into() }, false, false))
+            Ok((snipefig_format::Loaded { issues: notes, ..doc.into() }, false, false))
         }
         "penpot" => {
-            let (mut doc, mut notes) = figcraft_format::penpot::import(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
+            let (mut doc, mut notes) = snipefig_format::penpot::import(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
             expand_penpot_raw_svgs(&mut doc, &mut notes);
             // Penpot imports stay offline: referenced fonts must be installed locally.
             // The format reader stays platform-agnostic. Font availability is checked here,
-            // where FigCraft's system/embedded font registry is accessible. Never replace
+            // where SnipeFig's system/embedded font registry is accessible. Never replace
             // the original family in the document: it can resolve after installation.
-            figcraft_text::scan_system_fonts();
-            let families = figcraft_text::family_names();
+            snipefig_text::scan_system_fonts();
+            let families = snipefig_text::family_names();
             let mut font_notes = missing_penpot_font_warnings(&doc, &families);
             font_notes.append(&mut notes); // Show missing-font details first in the UI toast.
-            Ok((figcraft_format::Loaded { issues: font_notes, ..doc.into() }, true, false))
+            Ok((snipefig_format::Loaded { issues: font_notes, ..doc.into() }, true, false))
         }
         "xd" => {
-            let (mut doc, notes) = figcraft_format::xd::import(bytes, &file_stem(name_hint)).map_err(|e| EngineError::Other(e.to_string()))?;
+            let (mut doc, notes) = snipefig_format::xd::import(bytes, &file_stem(name_hint)).map_err(|e| EngineError::Other(e.to_string()))?;
             // Measuring the text needs the installed fonts known first.
-            figcraft_text::fontdb::scan_system_fonts();
+            snipefig_text::fontdb::scan_system_fonts();
             match_font_families(&mut doc);
             xd_point_text(&mut doc);
-            Ok((figcraft_format::Loaded { issues: notes, ..doc.into() }, true, false))
+            Ok((snipefig_format::Loaded { issues: notes, ..doc.into() }, true, false))
         }
         e if matches!(e, "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp" | "tif" | "tiff" | "heic" | "heif" | "avif")
-            || figcraft_format::raw::is_extension(e) =>
+            || snipefig_format::raw::is_extension(e) =>
         {
             let mut doc = Document::new(file_stem(name_hint));
             let page = doc.first_page().ok_or(EngineError::NoDocument)?;
             let (hash, w, h) = crate::cmd::create::add_readable_image(&mut doc, bytes.to_vec()).map_err(EngineError::Other)?;
             let id = doc.create(page, NodeKind::Rectangle, &file_stem(name_hint), 0.0, 0.0, f64::from(w), f64::from(h))?;
-            doc.get_mut(id)?.fills = vec![figcraft_color::Paint::image(hash, figcraft_color::ImageScaleMode::Fill)];
+            doc.get_mut(id)?.fills = vec![snipefig_color::Paint::image(hash, snipefig_color::ImageScaleMode::Fill)];
             Ok((doc.into(), false, false))
         }
         _ => {
@@ -168,14 +168,14 @@ fn load_any(
             if let Some(r) = load_sketch(bytes, &file_stem(name_hint)) {
                 return Ok((r?, true, false));
             }
-            if let Some(r) = figcraft_format::rest::try_import_with(bytes, variables, images) {
+            if let Some(r) = snipefig_format::rest::try_import_with(bytes, variables, images) {
                 let (mut doc, warnings) = r.map_err(|e| EngineError::Other(e.to_string()))?;
                 link_instances(&mut doc, false);
                 installed_fonts_first();
                 optical_size_follows_text_size(&mut doc);
-                return Ok((figcraft_format::Loaded { issues: warnings, ..doc.into() }, true, false));
+                return Ok((snipefig_format::Loaded { issues: warnings, ..doc.into() }, true, false));
             }
-            let mut loaded = figcraft_format::load_bytes_with_versions(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
+            let mut loaded = snipefig_format::load_bytes_with_versions(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
             // Older files saved an untouched default title even after the user chose a filename.
             if loaded.doc.name.is_empty() || loaded.doc.name == "Untitled" {
                 loaded.doc.name = file_stem(name_hint);
@@ -186,22 +186,22 @@ fn load_any(
 }
 
 /// Gives `None` when `bytes` are not a `.sketch` file. Then other readers can try.
-fn load_sketch(bytes: &[u8], name: &str) -> Option<Result<figcraft_format::Loaded>> {
-    if !figcraft_format::sketch::is_sketch(bytes) {
+fn load_sketch(bytes: &[u8], name: &str) -> Option<Result<snipefig_format::Loaded>> {
+    if !snipefig_format::sketch::is_sketch(bytes) {
         return None;
     }
     // The import and what follows read the installed fonts: the system's must be known first (the
     // desktop app scans them in the background; this waits for that scan).
-    figcraft_text::fontdb::scan_system_fonts();
-    let fonts: figcraft_format::sketch::FontLookup = Box::new(figcraft_text::fontdb::postscript_face);
-    let r = figcraft_format::sketch::try_import_with_fonts(bytes, name, Some(fonts))?;
+    snipefig_text::fontdb::scan_system_fonts();
+    let fonts: snipefig_format::sketch::FontLookup = Box::new(snipefig_text::fontdb::postscript_face);
+    let r = snipefig_format::sketch::try_import_with_fonts(bytes, name, Some(fonts))?;
     Some(r.map_err(|e| EngineError::Other(e.to_string())).map(|(mut doc, warnings)| {
         match_font_families(&mut doc);
         platform_tracking(&mut doc);
         sketch_line_heights(&mut doc);
         link_instances(&mut doc, false);
         reflow_overridden_text(&mut doc);
-        figcraft_format::Loaded { issues: warnings, ..doc.into() }
+        snipefig_format::Loaded { issues: warnings, ..doc.into() }
     }))
 }
 
@@ -233,30 +233,30 @@ fn reflow_overridden_text(doc: &mut Document) {
         .collect();
     resized.sort_by_key(|r| std::cmp::Reverse(r.0));
     for (_, id) in resized {
-        figcraft_layout::layout_frame(doc, id, &m);
+        snipefig_layout::layout_frame(doc, id, &m);
     }
     for id in changed {
-        if let Some((w, h)) = doc.node(id).and_then(figcraft_text::auto_size) {
+        if let Some((w, h)) = doc.node(id).and_then(snipefig_text::auto_size) {
             let shift = doc.node(id).map_or(0.0, |n| aligned_edge_shift(n, w));
-            figcraft_layout::set_size(doc, id, w, h);
+            snipefig_layout::set_size(doc, id, w, h);
             if shift.is_finite()
                 && shift != 0.0
                 && let Some(n) = doc.node_mut(id)
             {
-                n.transform *= figcraft_doc::geom::Affine::translate((shift, 0.0));
+                n.transform *= snipefig_doc::geom::Affine::translate((shift, 0.0));
             }
         }
-        figcraft_layout::layout_up(doc, id, &m);
+        snipefig_layout::layout_up(doc, id, &m);
     }
 }
 
 /// How far auto-width text `n` moves right when it takes width `w`, growing from its aligned edge
 /// as Sketch and XD grow it: a centred one stays centred, a right-aligned one keeps its right edge.
-fn aligned_edge_shift(n: &figcraft_doc::Node, w: f64) -> f64 {
+fn aligned_edge_shift(n: &snipefig_doc::Node, w: f64) -> f64 {
     match &n.kind {
-        NodeKind::Text(t) if t.auto_resize == figcraft_doc::TextAutoResize::WidthAndHeight => match t.align_h {
-            figcraft_doc::TextAlignH::Center => (n.width - w) / 2.0,
-            figcraft_doc::TextAlignH::Right => n.width - w,
+        NodeKind::Text(t) if t.auto_resize == snipefig_doc::TextAutoResize::WidthAndHeight => match t.align_h {
+            snipefig_doc::TextAlignH::Center => (n.width - w) / 2.0,
+            snipefig_doc::TextAlignH::Right => n.width - w,
             _ => 0.0,
         },
         _ => 0.0,
@@ -269,21 +269,21 @@ fn aligned_edge_shift(n: &figcraft_doc::Node, w: f64) -> f64 {
 fn xd_point_text(doc: &mut Document) {
     let ids: Vec<NodeId> = doc
         .nodes()
-        .filter(|n| matches!(&n.kind, NodeKind::Text(t) if t.auto_resize == figcraft_doc::TextAutoResize::WidthAndHeight))
+        .filter(|n| matches!(&n.kind, NodeKind::Text(t) if t.auto_resize == snipefig_doc::TextAutoResize::WidthAndHeight))
         .map(|n| n.id)
         .collect();
     for id in ids {
         let Some(n) = doc.node(id) else { continue };
-        let (Some((w, h)), NodeKind::Text(t)) = (figcraft_text::auto_size(n), &n.kind) else { continue };
-        let baseline = figcraft_text::layout_cached(t, None, None).lines.first().map(|l| l.baseline);
-        let down = baseline.map_or(0.0, |b| figcraft_format::xd::POINT_ASCENT * t.style.font_size - b);
+        let (Some((w, h)), NodeKind::Text(t)) = (snipefig_text::auto_size(n), &n.kind) else { continue };
+        let baseline = snipefig_text::layout_cached(t, None, None).lines.first().map(|l| l.baseline);
+        let down = baseline.map_or(0.0, |b| snipefig_format::xd::POINT_ASCENT * t.style.font_size - b);
         let shift = aligned_edge_shift(n, w);
-        figcraft_layout::set_size(doc, id, w, h);
+        snipefig_layout::set_size(doc, id, w, h);
         if let Some(n) = doc.node_mut(id)
             && shift.is_finite()
             && down.is_finite()
         {
-            n.transform *= figcraft_doc::geom::Affine::translate((shift, down));
+            n.transform *= snipefig_doc::geom::Affine::translate((shift, down));
         }
         // The groups around it were fitted to the guess.
         doc.fit_ancestors(id);
@@ -294,9 +294,9 @@ fn xd_point_text(doc: &mut Document) {
 /// "PingFangSC-Semibold") take the installed family's name when they differ only in spaces and
 /// case.
 fn match_font_families(doc: &mut Document) {
-    let installed = figcraft_text::fontdb::family_names();
+    let installed = snipefig_text::fontdb::family_names();
     let mut cache: std::collections::BTreeMap<String, Option<String>> = std::collections::BTreeMap::new();
-    let mut fix = |style: &mut figcraft_doc::TextStyle| {
+    let mut fix = |style: &mut snipefig_doc::TextStyle| {
         let found = cache.entry(style.font_family.clone()).or_insert_with(|| installed_family(&style.font_family, &installed));
         if let Some(f) = found {
             style.font_family = f.clone();
@@ -320,7 +320,7 @@ fn match_font_families(doc: &mut Document) {
 }
 
 /// Sketch draws text with the tracking a font's `trak` table gives at its size (Apple's text engine
-/// adds it; FigCraft's, like Figma's, doesn't): the imported text keeps it as letter spacing, so
+/// adds it; SnipeFig's, like Figma's, doesn't): the imported text keeps it as letter spacing, so
 /// lines measure and break as they did there. A named style's optical size follows the text size
 /// there too ([`optical_size_follows_text_size`]).
 fn platform_tracking(doc: &mut Document) {
@@ -330,14 +330,14 @@ fn platform_tracking(doc: &mut Document) {
         let t = f.tracking(style.font_size);
         if t != 0.0 && t.is_finite() {
             let px = style.letter_spacing.resolve(style.font_size);
-            style.letter_spacing = figcraft_doc::LetterSpacing::Pixels(px + t);
+            style.letter_spacing = snipefig_doc::LetterSpacing::Pixels(px + t);
         }
     });
     optical_size_follows_text_size(doc);
 }
 
 /// Figma and Sketch set a variable font's optical size to the text size (within the axis), also
-/// for a named style; FigCraft keeps the named instance's (so existing documents render as
+/// for a named style; SnipeFig keeps the named instance's (so existing documents render as
 /// before). The imported text carries its size as an `opsz` value instead, unless it sets one.
 /// Seen in the glyph advances `.fig` files save with their text: SF Pro Regular at 12–17 px is the
 /// 17 cut, at 18, 20, 22 and 24 px that size's, at 30 px the 28 cut (the axis's top).
@@ -352,15 +352,15 @@ fn optical_size_follows_text_size(doc: &mut Document) {
 }
 
 /// A lookup of the installed face for a text style, cached per family and style.
-fn face_cache() -> impl FnMut(&figcraft_doc::TextStyle) -> Option<std::sync::Arc<figcraft_text::fontdb::Face>> {
-    let mut cache: std::collections::BTreeMap<(String, String), Option<std::sync::Arc<figcraft_text::fontdb::Face>>> =
+fn face_cache() -> impl FnMut(&snipefig_doc::TextStyle) -> Option<std::sync::Arc<snipefig_text::fontdb::Face>> {
+    let mut cache: std::collections::BTreeMap<(String, String), Option<std::sync::Arc<snipefig_text::fontdb::Face>>> =
         std::collections::BTreeMap::new();
-    move |style: &figcraft_doc::TextStyle| {
+    move |style: &snipefig_doc::TextStyle| {
         cache
             .entry((style.font_family.clone(), style.font_style.clone()))
             .or_insert_with(|| {
-                figcraft_text::fontdb::has_family(&style.font_family)
-                    .then(|| figcraft_text::fontdb::find_face(&style.font_family, &style.font_style))
+                snipefig_text::fontdb::has_family(&style.font_family)
+                    .then(|| snipefig_text::fontdb::find_face(&style.font_family, &style.font_style))
                     .flatten()
             })
             .clone()
@@ -369,7 +369,7 @@ fn face_cache() -> impl FnMut(&figcraft_doc::TextStyle) -> Option<std::sync::Arc
 
 /// Calls `f` on every text style of the document: each text layer's, its runs' and the shared
 /// text styles'.
-fn each_text_style(doc: &mut Document, f: &mut dyn FnMut(&mut figcraft_doc::TextStyle)) {
+fn each_text_style(doc: &mut Document, f: &mut dyn FnMut(&mut snipefig_doc::TextStyle)) {
     let ids: Vec<NodeId> = doc.nodes().filter(|n| matches!(n.kind, NodeKind::Text(_))).map(|n| n.id).collect();
     for id in ids {
         if let Some(NodeKind::Text(td)) = doc.node_mut(id).map(|n| &mut n.kind) {
@@ -394,7 +394,7 @@ const TALL_LINE_FAMILIES: [&str; 11] =
 /// Sketch's natural line for a font of `ascent` and `descent` in `upem` units at `size` px: its
 /// height in px and how far down the text moves so its baseline sits where Sketch puts it. Sketch
 /// rounds the ascent and descent to whole pixels each and leaves the font's line gap out (a fifth
-/// more for [`TALL_LINE_FAMILIES`]), with the baseline above the rounded descent; FigCraft centres
+/// more for [`TALL_LINE_FAMILIES`]), with the baseline above the rounded descent; SnipeFig centres
 /// the font's own ascent and descent in the line. `(0, 0)` without metrics.
 pub(crate) fn sketch_line(ascent: f64, descent: f64, upem: f64, family: &str, size: f64) -> (f64, f64) {
     let k = size / upem;
@@ -405,11 +405,11 @@ pub(crate) fn sketch_line(ascent: f64, descent: f64, upem: f64, family: &str, si
     let natural = a.round() + d.round();
     let line = if TALL_LINE_FAMILIES.iter().any(|f| f.eq_ignore_ascii_case(family)) { (natural * 1.2).round() } else { natural };
     let sketch_baseline = line - d.round();
-    let figcraft_baseline = (line - (a + d)) / 2.0 + a;
-    (line, sketch_baseline - figcraft_baseline)
+    let snipefig_baseline = (line - (a + d)) / 2.0 + a;
+    (line, sketch_baseline - snipefig_baseline)
 }
 
-/// Text without a fixed line height takes the line Sketch drew it with (FigCraft's natural line,
+/// Text without a fixed line height takes the line Sketch drew it with (SnipeFig's natural line,
 /// like Figma's, counts the font's line gap and centres the font in it; Sketch's doesn't), as a
 /// share of its size so it still follows the size, and moves to Sketch's baseline. Shared text
 /// styles take the line too.
@@ -422,8 +422,8 @@ fn sketch_line_heights(doc: &mut Document) {
             return 0.0;
         }
         let m = *cache.entry((style.font_family.clone(), style.font_style.clone())).or_insert_with(|| {
-            figcraft_text::fontdb::has_family(&style.font_family)
-                .then(|| figcraft_text::fontdb::find_face(&style.font_family, &style.font_style))
+            snipefig_text::fontdb::has_family(&style.font_family)
+                .then(|| snipefig_text::fontdb::find_face(&style.font_family, &style.font_style))
                 .flatten()
                 .map(|f| (f.ascent, f.descent, f.upem))
         });
@@ -447,7 +447,7 @@ fn sketch_line_heights(doc: &mut Document) {
         }
         // Down in the layer's own frame (a rotated text moves along its own axis).
         if !laid_out && down.is_finite() && down != 0.0 {
-            n.transform *= figcraft_doc::geom::Affine::translate((0.0, down));
+            n.transform *= snipefig_doc::geom::Affine::translate((0.0, down));
         }
     }
     for st in &mut doc.styles {
@@ -472,39 +472,39 @@ pub(crate) fn installed_family(family: &str, installed: &[String]) -> Option<Str
 /// laid out, or it is measured (and reported missing) in a fallback font while the desktop's
 /// background scan is still running (#1292).
 fn installed_fonts_first() {
-    figcraft_text::scan_system_fonts();
+    snipefig_text::scan_system_fonts();
 }
 
 /// Gives `None` when `bytes` are not a `.fig` file. Then other readers can try.
 #[cfg(test)]
-pub(crate) fn load_fig(bytes: &[u8], name: &str) -> Option<Result<figcraft_format::Loaded>> {
+pub(crate) fn load_fig(bytes: &[u8], name: &str) -> Option<Result<snipefig_format::Loaded>> {
     load_fig_with_budget(bytes, name, false).map(|r| r.map(|(loaded, _)| loaded))
 }
 
 /// A `.fig` read (`None` when `bytes` are not one) for layers pasted from the clipboard, whose mains keep their Figma identity so
 /// instances pasted later can link to them.
-pub(crate) fn load_fig_pasted(bytes: &[u8], name: &str) -> Option<Result<figcraft_format::Loaded>> {
-    let r = figcraft_format::fig::try_import_pasted(bytes, name)?;
+pub(crate) fn load_fig_pasted(bytes: &[u8], name: &str) -> Option<Result<snipefig_format::Loaded>> {
+    let r = snipefig_format::fig::try_import_pasted(bytes, name)?;
     Some(r.map_err(|e| EngineError::Other(e.to_string())).map(|(mut doc, warnings)| {
         link_instances(&mut doc, true);
         installed_fonts_first();
         optical_size_follows_text_size(&mut doc);
-        figcraft_format::Loaded { issues: warnings, ..doc.into() }
+        snipefig_format::Loaded { issues: warnings, ..doc.into() }
     }))
 }
 
-fn load_fig_with_budget(bytes: &[u8], name: &str, higher: bool) -> Option<Result<(figcraft_format::Loaded, bool)>> {
-    if !figcraft_format::fig::is_fig(bytes) {
+fn load_fig_with_budget(bytes: &[u8], name: &str, higher: bool) -> Option<Result<(snipefig_format::Loaded, bool)>> {
+    if !snipefig_format::fig::is_fig(bytes) {
         return None;
     }
-    let r = figcraft_format::fig::import_with_budget(bytes, name, higher);
+    let r = snipefig_format::fig::import_with_budget(bytes, name, higher);
     Some(r.map_err(|e| if e.retryable { EngineError::FigImportBudget(e.error.to_string()) } else { EngineError::Other(e.error.to_string()) }).map(
         |mut imported| {
             link_instances(&mut imported.doc, true);
             crate::board::settle_imported(&mut imported.doc);
             installed_fonts_first();
             optical_size_follows_text_size(&mut imported.doc);
-            (figcraft_format::Loaded { issues: imported.warnings, ..imported.doc.into() }, imported.retryable)
+            (snipefig_format::Loaded { issues: imported.warnings, ..imported.doc.into() }, imported.retryable)
         },
     ))
 }
@@ -512,8 +512,8 @@ fn load_fig_with_budget(bytes: &[u8], name: &str, higher: bool) -> Option<Result
 /// The most layers all of a Penpot file's raw SVG placeholders may expand to together.
 const MAX_PENPOT_SVG_LAYERS: usize = 100_000;
 
-/// Turn Penpot raw SVG placeholders into editable FigCraft SVG content, using the
-/// normal SVG importer. The parser (figcraft-format) only stores bounded XML so it
+/// Turn Penpot raw SVG placeholders into editable SnipeFig SVG content, using the
+/// normal SVG importer. The parser (snipefig-format) only stores bounded XML so it
 /// does not need to depend on the SVG crate; the engine does this second pass.
 /// Any failure leaves the original placeholder and XML data intact for later use.
 fn expand_penpot_raw_svgs(doc: &mut Document, notes: &mut Vec<String>) {
@@ -547,7 +547,7 @@ fn expand_penpot_raw_svgs_within(doc: &mut Document, notes: &mut Vec<String>, mu
             continue;
         }
         let before = doc.node_count();
-        let imported = figcraft_svg::import_svg_with_notes(doc, xml.as_bytes(), id, 0.0, 0.0, &name);
+        let imported = snipefig_svg::import_svg_with_notes(doc, xml.as_bytes(), id, 0.0, 0.0, &name);
         match imported {
             Ok(imported) => {
                 // An SVG can be syntactically valid yet contain no supported drawable
@@ -587,7 +587,7 @@ fn expand_penpot_raw_svgs_within(doc: &mut Document, notes: &mut Vec<String>, mu
                     let sx = (width / svg_w).clamp(0.0001, 10_000.0);
                     let sy = (height / svg_h).clamp(0.0001, 10_000.0);
                     if let Some(n) = doc.node_mut(imported.frame) {
-                        n.transform = figcraft_geom::Affine::scale_non_uniform(sx, sy);
+                        n.transform = snipefig_geom::Affine::scale_non_uniform(sx, sy);
                     }
                 }
                 if let Some(n) = doc.node_mut(id) {
@@ -617,7 +617,7 @@ fn expand_penpot_raw_svgs_within(doc: &mut Document, notes: &mut Vec<String>, mu
 
 /// Whether some of the first `len` characters are in none of `runs`. Where runs start and stop
 /// covering is summed once, so runs overlapping any number of times cost no more than their count.
-fn has_uncovered(len: usize, runs: &[figcraft_doc::StyleRun]) -> bool {
+fn has_uncovered(len: usize, runs: &[snipefig_doc::StyleRun]) -> bool {
     let mut change = vec![0i64; len + 1];
     for run in runs {
         let (start, end) = (run.start.min(len), run.end.min(len));
@@ -640,8 +640,8 @@ fn has_uncovered(len: usize, runs: &[figcraft_doc::StyleRun]) -> bool {
 /// Non-destructive font diagnostic for the action palette, CLI and control API.
 /// Includes styled runs, not just the default typeface of each text layer.
 pub(super) fn font_report(doc: &Document) -> Value {
-    figcraft_text::scan_system_fonts();
-    font_report_with_families(doc, &figcraft_text::family_names())
+    snipefig_text::scan_system_fonts();
+    font_report_with_families(doc, &snipefig_text::family_names())
 }
 
 fn font_report_with_families(doc: &Document, installed: &[String]) -> Value {
@@ -733,7 +733,7 @@ fn font_report_with_families(doc: &Document, installed: &[String]) -> Value {
                 None
             } else {
                 // Also under the other name its fonts give the family ("Economia Medium").
-                Some(known.contains(&lower) || figcraft_text::has_family(&family))
+                Some(known.contains(&lower) || snipefig_text::has_family(&family))
             };
             json!({"family":family,"available":available,"layers":layers.into_iter().collect::<Vec<_>>()})
         })
@@ -795,7 +795,7 @@ fn missing_penpot_font_warnings(doc: &Document, families: &[String]) -> Vec<Stri
         .join(", ");
     let extra = if count > 8 { format!(" and {} more", count - 8) } else { String::new() };
     vec![format!(
-        "Penpot: {count} font family/families are not installed or embedded: {names}{extra}. FigCraft uses fallback fonts for display, but preserves the original family names; install the licensed fonts and reopen the file to restore text metrics."
+        "Penpot: {count} font family/families are not installed or embedded: {names}{extra}. SnipeFig uses fallback fonts for display, but preserves the original family names; install the licensed fonts and reopen the file to restore text metrics."
     )]
 }
 
@@ -841,7 +841,7 @@ fn keep_unbound_edits(doc: &mut Document, insts: impl Iterator<Item = NodeId>) {
 
 /// Largest image file read for a REST API file JSON import.
 #[cfg(not(target_arch = "wasm32"))]
-const MAX_IMAGE_FILE: u64 = figcraft_doc::ImageData::MAX_BYTES;
+const MAX_IMAGE_FILE: u64 = snipefig_doc::ImageData::MAX_BYTES;
 
 /// Image bytes for a REST API file JSON's `imageRef`: `images/<imageRef>[.png|.jpg|…]` next to
 /// the file.
@@ -862,7 +862,7 @@ pub(super) fn rest_images(path: &str) -> impl Fn(&str) -> Option<Vec<u8>> {
 
 #[cfg(target_arch = "wasm32")]
 pub(super) fn rest_images(_path: &str) -> impl Fn(&str) -> Option<Vec<u8>> {
-    figcraft_format::rest::no_images
+    snipefig_format::rest::no_images
 }
 
 /// Largest variables JSON read from disk.
@@ -880,7 +880,7 @@ pub(super) fn sibling_variables(path: &str) -> Option<Value> {
     let dir = file.parent()?;
     [format!("{}.variables.json", file_stem(path)), "variables.json".to_string()].iter().map(|n| dir.join(n)).filter(|c| c != file).find_map(|c| {
         let v: Value = serde_json::from_slice(&crate::file_access::read_capped(c, MAX_VARIABLES_FILE).ok()?).ok()?;
-        figcraft_format::rest::is_variables_json(&v).then_some(v)
+        snipefig_format::rest::is_variables_json(&v).then_some(v)
     })
 }
 
@@ -904,7 +904,7 @@ pub(crate) fn variables_param(cmd: &str, p: &Value, tokens: bool) -> Result<Opti
         Some(Value::String(path)) => parse(&read(path)?)?,
         Some(_) => return Err(bad(cmd, "variables: the local variables JSON (an object, JSON text or a path)")),
     };
-    if !(figcraft_format::rest::is_variables_json(&v) || (tokens && figcraft_format::dtcg::is_tokens(&v))) {
+    if !(snipefig_format::rest::is_variables_json(&v) || (tokens && snipefig_format::dtcg::is_tokens(&v))) {
         let or = if tokens { ", or design tokens with a `$value`" } else { "" };
         return Err(bad(cmd, format!("variables: expected the local variables JSON (`meta.variableCollections` and `meta.variables`){or}")));
     }
@@ -914,7 +914,7 @@ pub(crate) fn variables_param(cmd: &str, p: &Value, tokens: bool) -> Result<Opti
 #[cfg(test)]
 mod penpot_font_warning_tests {
     use super::*;
-    use figcraft_doc::{StyleRun, TextData};
+    use snipefig_doc::{StyleRun, TextData};
 
     #[test]
     fn font_report_explains_custom_and_google_provenance() {
@@ -972,7 +972,7 @@ mod penpot_font_warning_tests {
 #[cfg(test)]
 mod penpot_svg_v10_tests {
     use super::*;
-    use figcraft_doc::TextData;
+    use snipefig_doc::TextData;
 
     #[test]
     fn placeholders_share_one_layer_allowance() {
@@ -1001,7 +1001,7 @@ mod penpot_svg_v10_tests {
 
     #[test]
     fn many_overlapping_style_runs_are_summed_once() {
-        use figcraft_doc::StyleRun;
+        use snipefig_doc::StyleRun;
         let mut doc = Document::new("Runs");
         let page = doc.first_page().unwrap();
         let mut t = TextData::new("x".repeat(100_000));

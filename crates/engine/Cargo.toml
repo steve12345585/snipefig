@@ -1,30 +1,30 @@
 [package]
-name = "figcraft-engine"
+name = "snipefig-engine"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "FigCraft engine: sessions, undo history, the command registry every surface (UI, CLI, control channel, MCP) dispatches through, pointer tools, components and the Figma menu catalog"
+description = "SnipeFig engine: sessions, undo history, the command registry every surface (UI, CLI, control channel, MCP) dispatches through, pointer tools, components and the Figma menu catalog"
 
 [lints]
 workspace = true
 
 [dependencies]
-figcraft-geom = { workspace = true }
-figcraft-color = { workspace = true }
-figcraft-doc = { workspace = true }
-figcraft-collab = { workspace = true }
-figcraft-layout = { workspace = true }
-figcraft-text = { workspace = true }
-figcraft-pathops = { workspace = true }
-figcraft-render = { workspace = true }
-figcraft-format = { workspace = true }
-figcraft-svg = { workspace = true }
-figcraft-pdf = { workspace = true }
-figcraft-vectordrawable = { workspace = true }
+snipefig-geom = { workspace = true }
+snipefig-color = { workspace = true }
+snipefig-doc = { workspace = true }
+snipefig-collab = { workspace = true }
+snipefig-layout = { workspace = true }
+snipefig-text = { workspace = true }
+snipefig-pathops = { workspace = true }
+snipefig-render = { workspace = true }
+snipefig-format = { workspace = true }
+snipefig-svg = { workspace = true }
+snipefig-pdf = { workspace = true }
+snipefig-vectordrawable = { workspace = true }
 craft-docpath = { workspace = true }
 # The agent settings of Preferences (`Prefs::agents`, `pref.agents`), shared by every Craft app.
 craft-control = { workspace = true }
-figcraft-plugin = { workspace = true }
+snipefig-plugin = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 # `clock`: the local UTC offset handed to plugins (craft-i18n already enables it, wasmbind too).
@@ -50,12 +50,12 @@ sha2 = { workspace = true }
 
 [dev-dependencies]
 # Short test videos (the video trigger and action tests).
-figcraft-format = { workspace = true, features = ["test-support"] }
+snipefig-format = { workspace = true, features = ["test-support"] }
 zip = { workspace = true }
 craft-heif = { workspace = true, features = ["test-support"] }
 wat = { workspace = true }
 image = { workspace = true }
 # Writes the DNG files the camera raw tests open.
 craft-raw = { workspace = true }
-# Parses the Android layout XML the code tests generate (already in the tree through figcraft-vectordrawable).
+# Parses the Android layout XML the code tests generate (already in the tree through snipefig-vectordrawable).
 roxmltree = "0.21"
