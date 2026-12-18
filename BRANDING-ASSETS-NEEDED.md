@@ -34,6 +34,6 @@ Status of the rebrand asset pass. Mirrors `SnipeVector/BRANDING-ASSETS-NEEDED.md
 
 ## Deliberately kept upstream (provenance)
 
-- `NOTICE`/`ATTRIBUTION.md`/`LICENSE-MIT` ArtCraft contributor copyright lines.
+- `NOTICE`/`ATTRIBUTION.md`/`LICENSE-MIT` Snipe contributor copyright lines.
 - `docs/` prose that cites upstream issue numbers and the FigCraft heritage.
 - `.fig` (Figma) import strings and `craft_figcraft_format` crate names.

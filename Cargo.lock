@@ -6713,7 +6713,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "arboard",
  "chrono",
@@ -6755,7 +6755,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-agent"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.4.3",
@@ -6774,7 +6774,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-cli"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "clap",
  "clap_complete",
@@ -6796,7 +6796,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-collab"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -6814,7 +6814,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-collab-net"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.4.3",
@@ -6840,7 +6840,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-color"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "kurbo",
  "moxcms",
@@ -6850,7 +6850,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-doc"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "imbl",
  "serde",
@@ -6863,7 +6863,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-engine"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -6906,7 +6906,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-format"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "craft-color",
  "craft-color-transform",
@@ -6939,7 +6939,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-geom"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "kurbo",
  "serde",
@@ -6947,7 +6947,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-layout"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "snipefig-doc",
  "snipefig-geom",
@@ -6955,7 +6955,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-mcp"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "base64 0.22.1",
  "craft-automation",
@@ -6973,7 +6973,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-pathops"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "linesweeper",
  "snipefig-doc",
@@ -6982,7 +6982,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-pdf"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "craft-pdf",
  "flate2",
@@ -7000,7 +7000,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-plugin"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -7013,7 +7013,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-render"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "craft-gif",
  "craft-image-codecs",
@@ -7034,7 +7034,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-server"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "chrono",
  "crc32fast",
@@ -7059,7 +7059,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-svg"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "base64 0.22.1",
  "craft-svg",
@@ -7077,7 +7077,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-text"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "core-text",
  "craft-font-catalog",
@@ -7096,7 +7096,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-ui-egui"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "base64 0.22.1",
  "brotli",
@@ -7134,7 +7134,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-vectordrawable"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "craft-vectordrawable",
  "roxmltree 0.21.2",
@@ -7149,7 +7149,7 @@ dependencies = [
 
 [[package]]
 name = "snipefig-web"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "base64 0.22.1",
  "craft-web-api",
@@ -9025,7 +9025,7 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 
 [[package]]
 name = "xtask"
-version = "0.20.3"
+version = "0.20.4"
 dependencies = [
  "base64 0.22.1",
  "serde_json",
