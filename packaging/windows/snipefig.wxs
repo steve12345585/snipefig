@@ -78,10 +78,10 @@
           <Extension Id="snipefig" ContentType="application/x-snipefig">
             <Verb Id="open" Command="Open" TargetFile="SnipefigExe" Argument="&quot;%1&quot;" />
           </Extension>
-          <!-- Files saved as FigCraft open too; the document format is unchanged. -->
-          <Extension Id="figcraft" ContentType="application/x-figcraft">
-            <Verb Id="open" Command="Open" TargetFile="SnipefigExe" Argument="&quot;%1&quot;" />
-          </Extension>
+          <!-- Files saved as FigCraft open too; the document format is unchanged. The open
+               verb lives on the ProgId once (the .snipefig Extension above): a second Verb on
+               this Extension writes the same registry row and the build fails WIX0091. -->
+          <Extension Id="figcraft" ContentType="application/x-figcraft" />
         </ProgId>
         <!-- SVG and images: offered under "Open with", never forced as the default. -->
         <ProgId Id="Snipefig.Image" Description="Image" Icon="SnipefigExe" IconIndex="0" />

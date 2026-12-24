@@ -11,6 +11,15 @@
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.snipebrowser.snipefig.png")),
     accent: Some([0x02, 0xda, 0x96]),
+    id: "snipefig",
+    name: "SnipeFig",
+    tagline: "Interface design and prototyping",
+    repo: "steve12345585/snipefig",
+    former_ids: &["figcraft"],
+    former_names: &["FigCraft"],
+    developer: "Snipe Group Limited",
+    bundle_id_override: Some("com.snipebrowser.snipefig"),
+
     ..craft_update::suite::FIGCRAFT
 };
 
